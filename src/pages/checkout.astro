@@ -1,0 +1,1025 @@
+
+---
+import ShopLayout from "../layouts/ShopLayout.astro";
+---
+
+<ShopLayout
+  title="Checkout | TahaRb"
+  description="Complete your TahaRb order and choose your shipping method."
+>
+  <section class="checkout-page">
+    <div class="checkout-heading">
+      <span class="eyebrow">TAHARB STORE / SECURE CHECKOUT</span>
+      <h1>Make it yours.</h1>
+      <p>Enter your delivery details to calculate your shipping options.</p>
+    </div>
+
+    <div class="checkout-grid">
+      <form id="checkout-form" class="checkout-form">
+        <section class="checkout-section">
+          <h2>01. Contact information</h2>
+
+          <label>
+            Full name
+            <input name="name" autocomplete="name" required />
+          </label>
+
+          <label>
+            Email address
+            <input
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+            />
+          </label>
+
+          <label>
+            Phone number
+            <input name="phone" type="tel" autocomplete="tel" />
+          </label>
+        </section>
+
+        <section class="checkout-section">
+          <h2>02. Delivery address</h2>
+
+          <label>
+            Address
+            <input
+              name="address1"
+              autocomplete="address-line1"
+              required
+            />
+          </label>
+
+          <label>
+            Apartment, suite, etc. (optional)
+            <input
+              name="address2"
+              autocomplete="address-line2"
+            />
+          </label>
+
+          <div class="field-row">
+            <label>
+              City
+              <input name="city" autocomplete="address-level2" required />
+            </label>
+
+            <label>
+              State / Province
+              <input name="state_code" autocomplete="address-level1" />
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label>
+              Postal / ZIP code
+              <input name="zip" autocomplete="postal-code" required />
+            </label>
+
+            <label>
+              Country code
+              <input
+                name="country_code"
+                maxlength="2"
+                minlength="2"
+                placeholder="MA"
+                autocomplete="country"
+                pattern="[A-Za-z]{2}"
+                required
+              />
+              <small>Two letters, e.g. MA, US, GB, FR.</small>
+            </label>
+          </div>
+        </section>
+
+        <button type="submit" id="shipping-button">
+          Calculate shipping
+        </button>
+
+        <p id="checkout-status" role="status" aria-live="polite">
+          Your delivery address will be used to retrieve live shipping rates.
+        </p>
+
+        <section id="shipping-section" class="checkout-section" hidden>
+          <h2>03. Choose shipping</h2>
+          <div id="shipping-options"></div>
+          <p id="customs-note" class="customs-note" hidden>
+            Your destination may be subject to customs duties or import taxes.
+            These charges are not included in the shipping price and may be
+            collected when your package arrives.
+          </p>
+        </section>
+      </form>
+
+      <aside class="order-panel">
+        <h2>Your order</h2>
+
+        <div id="order-items">
+          <p>Loading your cart...</p>
+        </div>
+
+        <div class="order-total-row">
+          <span>Subtotal</span>
+          <strong id="subtotal">$0.00</strong>
+        </div>
+
+        <div class="order-total-row">
+          <span>Shipping</span>
+          <strong id="shipping-total">Calculated at checkout</strong>
+        </div>
+
+        <div class="order-grand-total">
+          <span>Total</span>
+          <strong id="grand-total">$0.00</strong>
+        </div>
+
+        
+<p class="payment-note">
+  Your shipping price is retrieved directly from Printful.
+  Complete your delivery details, then pay securely with PayPal.
+</p>
+
+<div class="paypal-payment">
+
+  <button
+    id="paypal-button"
+    class="checkout-button"
+    type="button"
+    disabled
+  >
+    <span>Continue to PayPal</span>
+    <span aria-hidden="true">→</span>
+  </button>
+
+  <div class="accepted-cards" aria-label="Visa and Mastercard">
+    <span class="card-logo visa">VISA</span>
+    <span class="card-logo mastercard">mastercard</span>
+  </div>
+
+  <p class="paypal-supported">
+    Secure payments supported by PayPal
+  </p>
+
+</div>
+
+<p id="paypal-status" class="checkout-status"
+   role="status" aria-live="polite"></p>
+      </aside>
+    </div>
+  </section>
+</ShopLayout>
+
+<style>
+  .checkout-page {
+    width: min(1120px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 70px 0 100px;
+    color: #f4efe5;
+  }
+
+  .checkout-heading {
+    margin-bottom: 45px;
+    border-bottom: 1px solid #333;
+    padding-bottom: 30px;
+  }
+
+  .eyebrow {
+    color: #c5a15a;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 700;
+  }
+
+  .checkout-heading h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(38px, 6vw, 62px);
+    font-weight: 400;
+    margin: 16px 0 10px;
+  }
+
+  .checkout-heading p {
+    color: #aaa;
+  }
+
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr;
+    gap: 55px;
+    align-items: start;
+  }
+
+  .checkout-form,
+  .checkout-section {
+    display: grid;
+    gap: 20px;
+  }
+
+  .checkout-section {
+    border-bottom: 1px solid #333;
+    padding-bottom: 30px;
+    margin-bottom: 10px;
+  }
+
+  .checkout-section h2,
+  .order-panel h2 {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0 0 5px;
+  }
+
+  .checkout-form label {
+    display: grid;
+    gap: 9px;
+    color: #d4c9b8;
+    font-size: 13px;
+  }
+
+  .checkout-form input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #171717;
+    border: 1px solid #3a3a3a;
+    border-radius: 3px;
+    padding: 14px;
+    color: #fff;
+    font: inherit;
+    outline: none;
+  }
+
+  .checkout-form input:focus {
+    border-color: #c5a15a;
+  }
+
+  .checkout-form small {
+    color: #888;
+    font-size: 11px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+  }
+
+  #shipping-button {
+    background: #c5a15a;
+    color: #111;
+    border: 0;
+    padding: 17px 22px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  #shipping-button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  #checkout-status {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .order-panel {
+    background: #171717;
+    border: 1px solid #333;
+    padding: 28px;
+    position: sticky;
+    top: 25px;
+  }
+
+  #order-items {
+    display: grid;
+    gap: 17px;
+    padding: 22px 0;
+  }
+
+  .order-item {
+    display: grid;
+    grid-template-columns: 65px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .order-item img {
+    width: 65px;
+    height: 80px;
+    object-fit: cover;
+    background: #222;
+  }
+
+  .order-item strong {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .order-item small {
+    display: block;
+    color: #999;
+    margin-top: 5px;
+  }
+
+  .order-total-row,
+  .order-grand-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid #333;
+    font-size: 14px;
+  }
+
+  .order-total-row span {
+    color: #aaa;
+  }
+
+  .order-grand-total {
+    font-size: 18px;
+    align-items: center;
+  }
+
+  .order-grand-total strong {
+    color: #c5a15a;
+    font-size: 25px;
+  }
+
+  .payment-note,
+  .customs-note {
+    color: #999;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .customs-note {
+    color: #e0bc7c;
+    padding: 12px;
+    background: #292319;
+  }
+
+  #shipping-options {
+    display: grid;
+    gap: 12px;
+  }
+
+  .shipping-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #444;
+    cursor: pointer;
+  }
+
+  .shipping-option:has(input:checked) {
+    border-color: #c5a15a;
+    background: #211e18;
+  }
+
+  .shipping-option input {
+    width: auto;
+    margin-top: 4px;
+    accent-color: #c5a15a;
+  }
+
+  .shipping-option strong {
+    color: #fff;
+  }
+
+  .shipping-option small {
+    display: block;
+    margin-top: 5px;
+    color: #999;
+  }
+
+  @media (max-width: 760px) {
+    .checkout-page {
+      padding-top: 40px;
+    }
+
+    .checkout-grid {
+      grid-template-columns: 1fr;
+      gap: 35px;
+    }
+
+    .order-panel {
+      position: static;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .field-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+.paypal-payment {
+  margin-top: 24px;
+  text-align: center;
+}
+
+#paypal-button.checkout-button {
+  width: 100%;
+  min-height: 65px;
+  padding: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: #0070ba;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#paypal-button.checkout-button:hover:not(:disabled) {
+  background: #005ea6;
+}
+
+#paypal-button.checkout-button:disabled {
+  background: #356d91;
+  color: #fff;
+  opacity: 0.85;
+  cursor: not-allowed;
+}
+
+.accepted-cards {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 17px;
+}
+
+.card-logo {
+  background: #fff;
+  border-radius: 5px;
+  min-width: 76px;
+  height: 36px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 10px;
+  font-weight: 900;
+}
+
+.visa {
+  color: #1434cb;
+  font-size: 19px;
+  font-style: italic;
+}
+
+.mastercard {
+  color: #222;
+  font-size: 11px;
+}
+
+.paypal-supported {
+  margin-top: 14px;
+  color: #aaa;
+  font-size: 11px;
+  text-align: center;
+}
+
+</style>
+
+
+<script>
+  type CartLine = {
+    productId: string;
+    variantId: string;
+    quantity: number;
+  };
+
+  type QuoteItem = {
+    name: string;
+    image: string | null;
+    size: string | null;
+    color: string | null;
+    quantity: number;
+    lineTotal: number;
+  };
+
+  type QuoteResponse = {
+    success: boolean;
+    error?: string;
+    currency: string;
+    subtotal: number;
+    items: QuoteItem[];
+  };
+
+  type ShippingRate = {
+    method: string;
+    name?: string;
+    amount: number;
+    currency?: string;
+    minDeliveryDays?: number;
+    maxDeliveryDays?: number;
+    minDeliveryDate?: string;
+    maxDeliveryDate?: string;
+    customsFeesPossible?: boolean;
+  };
+
+  type ShippingResponse = {
+    success: boolean;
+    error?: string;
+    shippingRequired?: boolean;
+    rates?: ShippingRate[];
+  };
+
+  type RecipientInput = {
+    name: string;
+    email: string;
+    phone: string;
+    address1: string;
+    address2: string;
+    city: string;
+    state_code: string;
+    zip: string;
+    country_code: string;
+  };
+type CreateCartOrderResponse = {
+  success?: boolean;
+  error?: string;
+  approvalUrl?: string;
+  orderNumber?: string;
+};
+  // Safely retrieve required page elements.
+  function getElement<T extends HTMLElement>(selector: string): T {
+    const element = document.querySelector<T>(selector);
+
+    if (!element) {
+      throw new Error(`Required page element not found: ${selector}`);
+    }
+
+    return element;
+  }
+
+    const form = getElement<HTMLFormElement>("#checkout-form");
+  const statusElement = getElement<HTMLElement>("#checkout-status");
+  const button = getElement<HTMLButtonElement>("#shipping-button");
+
+  const paypalButton = getElement<HTMLButtonElement>("#paypal-button");
+  const paypalStatus = getElement<HTMLElement>("#paypal-status");
+
+  const shippingSection = getElement<HTMLElement>("#shipping-section");
+  const shippingOptions = getElement<HTMLDivElement>("#shipping-options");
+  const customsNote = getElement<HTMLParagraphElement>("#customs-note");
+
+  const subtotalElement = getElement<HTMLElement>("#subtotal");
+  const shippingTotalElement = getElement<HTMLElement>("#shipping-total");
+  const grandTotalElement = getElement<HTMLElement>("#grand-total");
+  const orderItemsElement = getElement<HTMLDivElement>("#order-items");
+
+  let cart: CartLine[] = [];
+  let quote: QuoteResponse | null = null;
+  let currentRates: ShippingRate[] = [];
+
+let shippingRequired = false;
+let shippingReady = false;
+
+  function money(amount: number): string {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD"
+    }).format(amount);
+  }
+
+  function escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, (character) => {
+      const entities: Record<string, string> = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      };
+
+      return entities[character] ?? character;
+    });
+  }
+
+  function updateTotal(shippingAmount: number | null = null): void {
+    if (!quote) return;
+
+    shippingTotalElement.textContent =
+      shippingAmount === null
+        ? "Calculated at checkout"
+        : money(shippingAmount);
+
+    grandTotalElement.textContent = money(
+      quote.subtotal + (shippingAmount ?? 0)
+    );
+  }
+
+  function isCartLine(value: unknown): value is CartLine {
+    if (typeof value !== "object" || value === null) {
+      return false;
+    }
+
+    const item = value as Record<string, unknown>;
+
+    return (
+      typeof item.productId === "string" &&
+      typeof item.variantId === "string" &&
+      typeof item.quantity === "number" &&
+      Number.isInteger(item.quantity) &&
+      item.quantity >= 1 &&
+      item.quantity <= 10
+    );
+  }
+
+  async function loadCart(): Promise<void> {
+    try {
+      const storedCart: unknown = JSON.parse(
+        localStorage.getItem("taharb-cart") || "[]"
+      );
+
+      if (
+        !Array.isArray(storedCart) ||
+        storedCart.length === 0 ||
+        !storedCart.every(isCartLine)
+      ) {
+        throw new Error("Your cart is empty or invalid.");
+      }
+
+      cart = storedCart;
+
+      const response = await fetch("/api/checkout/quote", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          items: cart
+        })
+      });
+
+      const result = await response.json() as QuoteResponse;
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Unable to verify your cart."
+        );
+      }
+
+      quote = result;
+
+      subtotalElement.textContent = money(quote.subtotal);
+      updateTotal(null);
+
+      orderItemsElement.innerHTML = quote.items.map((item) => {
+        const image = escapeHtml(item.image || "");
+        const name = escapeHtml(item.name);
+        const size = escapeHtml(item.size || "");
+        const color = escapeHtml(item.color || "");
+
+        return `
+          <div class="order-item">
+            <img src="${image}" alt="${name}" />
+            <div>
+              <strong>${name}</strong>
+              <small>
+                ${size}${color ? " / " + color : ""}
+                · Qty ${item.quantity}
+              </small>
+              <small>${money(item.lineTotal)}</small>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      statusElement.textContent =
+        "Your cart has been verified. Enter your delivery address.";
+
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : "Unable to load your cart.";
+
+      statusElement.textContent = message;
+      orderItemsElement.textContent = message;
+      button.disabled = true;
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!quote || cart.length === 0) {
+      statusElement.textContent = "Your cart could not be verified.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Calculating...";
+    shippingReady = false;
+shippingRequired = false;
+paypalButton.disabled = true;
+paypalStatus.textContent = "";
+
+  
+    statusElement.textContent =
+      "Requesting live shipping rates from Printful.";
+
+    shippingSection.hidden = true;
+    shippingOptions.innerHTML = "";
+    customsNote.hidden = true;
+    currentRates = [];
+
+    try {
+      const formData = new FormData(form);
+
+      const recipient: RecipientInput = {
+        name: String(formData.get("name") ?? "").trim(),
+        email: String(formData.get("email") ?? "").trim(),
+        phone: String(formData.get("phone") ?? "").trim(),
+        address1: String(formData.get("address1") ?? "").trim(),
+        address2: String(formData.get("address2") ?? "").trim(),
+        city: String(formData.get("city") ?? "").trim(),
+        state_code: String(formData.get("state_code") ?? "")
+          .trim()
+          .toUpperCase(),
+        zip: String(formData.get("zip") ?? "").trim(),
+        country_code: String(formData.get("country_code") ?? "")
+          .trim()
+          .toUpperCase()
+      };
+
+      const response = await fetch("/api/checkout/shipping-rates", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          items: cart,
+          recipient
+        })
+      });
+
+      const result = await response.json() as ShippingResponse;
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Unable to calculate shipping."
+        );
+      }
+
+      shippingSection.hidden = false;
+
+      if (!result.shippingRequired) {
+  shippingOptions.innerHTML =
+    "<p>No physical shipping is required for this order.</p>";
+
+  updateTotal(0);
+
+  shippingRequired = false;
+  shippingReady = true;
+
+  paypalButton.disabled = false;
+  paypalStatus.textContent = "Your order is ready for PayPal.";
+
+  statusElement.textContent =
+    "Your order does not require physical shipping.";
+
+  return;
+}
+
+      currentRates = result.rates ?? [];
+
+      if (currentRates.length === 0) {
+        throw new Error("No shipping methods are available.");
+      }
+
+      shippingOptions.innerHTML = currentRates.map((rate, index) => {
+        const delivery =
+          rate.minDeliveryDate && rate.maxDeliveryDate
+            ? `${rate.minDeliveryDate} to ${rate.maxDeliveryDate}`
+            : `${rate.minDeliveryDays ?? "?"}–${rate.maxDeliveryDays ?? "?"} days`;
+
+        const methodName = escapeHtml(
+          rate.name || rate.method
+        );
+
+        return `
+          <label class="shipping-option">
+            <input
+              type="radio"
+              name="selected-shipping"
+              value="${index}"
+              ${index === 0 ? "checked" : ""}
+            />
+
+            <span>
+              <strong>${methodName}</strong>
+              <small>${escapeHtml(delivery)}</small>
+              <small>${money(rate.amount)}</small>
+            </span>
+          </label>
+        `;
+      }).join("");
+
+      updateTotal(currentRates[0].amount);
+
+      shippingRequired = true;
+shippingReady = true;
+
+paypalButton.disabled = false;
+paypalStatus.textContent = "Shipping is ready. You can continue to PayPal.";
+
+      customsNote.hidden = !currentRates.some(
+        (rate) => rate.customsFeesPossible === true
+      );
+
+      statusElement.textContent =
+        "Shipping options received. Select your preferred method.";
+
+    } catch (error: unknown) {
+      const message = error instanceof Error
+        ? error.message
+        : "Something went wrong calculating shipping.";
+
+      statusElement.textContent = message;
+      updateTotal(null);
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Calculate shipping";
+    }
+  });
+
+  shippingOptions.addEventListener("change", (event: Event) => {
+    
+    const target = event.target;
+
+    if (!(target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    if (
+      target.name !== "selected-shipping" ||
+      !target.checked
+    ) {
+      return;
+    }
+
+    const selectedIndex = Number(target.value);
+
+    if (!Number.isInteger(selectedIndex)) {
+      return;
+    }
+
+    const selectedRate = currentRates[selectedIndex];
+
+    if (selectedRate) {
+      updateTotal(selectedRate.amount);
+    }
+  });
+  function invalidateShipping(event: Event): void {
+  const target = event.target;
+
+  if (
+    target instanceof HTMLInputElement &&
+    target.name === "selected-shipping"
+  ) {
+    return;
+  }
+
+  if (!shippingReady) return;
+
+    shippingReady = false;
+    shippingRequired = false;
+    currentRates = [];
+
+    paypalButton.disabled = true;
+    paypalStatus.textContent =
+      "Your delivery details changed. Recalculate shipping before payment.";
+
+    shippingSection.hidden = true;
+    shippingOptions.innerHTML = "";
+    customsNote.hidden = true;
+
+    updateTotal(null);
+
+    statusElement.textContent =
+      "Your delivery details changed. Please calculate shipping again.";
+  }
+
+  form.addEventListener("input", invalidateShipping);
+form.addEventListener("change", invalidateShipping);
+
+paypalButton.addEventListener("click", async () => {
+  if (!quote || cart.length === 0) {
+    paypalStatus.textContent = "Your cart could not be verified.";
+    return;
+  }
+
+  if (!shippingReady) {
+    paypalStatus.textContent =
+      "Please calculate shipping before payment.";
+    return;
+  }
+
+  let selectedShippingMethod: string | null = null;
+
+  if (shippingRequired) {
+    const selectedInput =
+      shippingOptions.querySelector<HTMLInputElement>(
+        'input[name="selected-shipping"]:checked'
+      );
+
+    const selectedIndex = selectedInput
+      ? Number(selectedInput.value)
+      : NaN;
+
+    if (
+      !Number.isInteger(selectedIndex) ||
+      !currentRates[selectedIndex]
+    ) {
+      paypalStatus.textContent = "Please select a shipping method.";
+      return;
+    }
+
+    selectedShippingMethod = currentRates[selectedIndex].method;
+  }
+
+  const formData = new FormData(form);
+
+  const getField = (name: string): string =>
+    String(formData.get(name) ?? "").trim();
+
+  const recipient: RecipientInput = {
+    name: getField("name"),
+    email: getField("email"),
+    phone: getField("phone"),
+    address1: getField("address1"),
+    address2: getField("address2"),
+    city: getField("city"),
+    state_code: getField("state_code"),
+    zip: getField("zip"),
+    country_code: getField("country_code"),
+  };
+
+  paypalButton.disabled = true;
+  paypalButton.textContent = "Connecting to PayPal...";
+  paypalStatus.textContent = "Creating your secure PayPal order...";
+
+  try {
+    const response = await fetch("/api/checkout/create-cart-order", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        items: cart,
+        recipient,
+        ...(selectedShippingMethod
+          ? { shippingMethod: selectedShippingMethod }
+          : {}),
+      }),
+    });
+
+    const result =
+      (await response.json()) as CreateCartOrderResponse;
+
+    if (!response.ok || !result.success || !result.approvalUrl) {
+      throw new Error(
+        result.error || "Unable to create your PayPal order."
+      );
+    }
+
+    const approvalUrl = new URL(result.approvalUrl);
+
+    if (
+      approvalUrl.protocol !== "https:" ||
+      !(
+        approvalUrl.hostname === "paypal.com" ||
+        approvalUrl.hostname.endsWith(".paypal.com")
+      )
+    ) {
+      throw new Error("PayPal returned an invalid approval link.");
+    }
+
+    window.location.assign(approvalUrl.toString());
+  } catch (error: unknown) {
+    paypalStatus.textContent =
+      error instanceof Error
+        ? error.message
+        : "Something went wrong connecting to PayPal.";
+
+    paypalButton.disabled = !shippingReady;
+    paypalButton.textContent = "Continue to PayPal →";
+  }
+});
+
+loadCart();
+</script>

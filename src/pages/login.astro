@@ -1,0 +1,379 @@
+
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Log In | TahaRb';
+const description = 'Log in to your TahaRb account.';
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="login-page">
+    <section class="login-card">
+      <a class="logo" href="/">Taha<span>Rb</span><i>.</i></a>
+
+      <p class="eyebrow">WELCOME BACK</p>
+      <h1>Good to see you <em>again.</em></h1>
+      <p class="intro">
+        Log in to continue learning, building, and growing.
+      </p>
+
+      <form id="login-form">
+        <div class="field">
+          <label for="email">Email address</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Your password"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <div class="forgot">
+          <a href="/forgot-password">Forgot password?</a>
+        </div>
+
+        <div class="captcha">
+          <div
+            class="cf-turnstile"
+            data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
+            data-theme="light"
+          ></div>
+        </div>
+
+        <button id="login-button" type="submit">Log in ↗</button>
+
+        <p id="form-message" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="signup-link">
+        Don't have an account? <a href="/signup">Create one</a>
+      </p>
+
+      <a class="back-link" href="/">← Back to TahaRb</a>
+    </section>
+  </main>
+
+  <script
+    is:inline
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer
+  ></script>
+
+  <script>
+    import { createClient } from '@supabase/supabase-js';
+
+    interface TurnstileWindow extends Window {
+      turnstile?: {
+        reset: () => void;
+      };
+    }
+
+    const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+    const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+    const form = document.querySelector<HTMLFormElement>('#login-form');
+    const button = document.querySelector<HTMLButtonElement>('#login-button');
+    const message = document.querySelector<HTMLElement>('#form-message');
+
+    function showMessage(text: string, isError = true) {
+      if (!message) return;
+
+      message.textContent = text;
+      message.classList.add('visible');
+      message.classList.toggle('error', isError);
+      message.classList.toggle('success', !isError);
+    }
+
+    if (!supabaseUrl || !supabaseKey) {
+      showMessage('Configuration is incomplete. Please try again later.');
+    } else {
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        const data = new FormData(form);
+        const email = String(data.get('email') || '').trim();
+        const password = String(data.get('password') || '');
+        const captchaToken = String(
+          data.get('cf-turnstile-response') || ''
+        );
+
+        if (!captchaToken) {
+          showMessage('Please complete the security check before continuing.');
+          return;
+        }
+
+        if (button) {
+          button.disabled = true;
+          button.textContent = 'Logging in...';
+        }
+
+        showMessage('', false);
+
+        try {
+          const { error } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+            options: {
+              captchaToken,
+            },
+          });
+
+          if (error) throw error;
+
+          showMessage('Login successful! Redirecting...', false);
+          window.location.assign('/dashboard');
+        } catch (error) {
+          showMessage(
+            error instanceof Error
+              ? error.message
+              : 'Unable to log in. Please try again.'
+          );
+        } finally {
+          if (button) {
+            button.disabled = false;
+            button.textContent = 'Log in ↗';
+          }
+
+          (window as TurnstileWindow).turnstile?.reset();
+        }
+      });
+    }
+  </script>
+
+  <style>
+    :global(html) {
+      background: #f7f2eb;
+    }
+
+    :global(body) {
+      margin: 0;
+      background: #f7f2eb;
+      color: #33271f;
+    }
+
+    .login-page {
+      min-height: 85vh;
+      box-sizing: border-box;
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .login-card {
+      width: min(440px, 100%);
+      box-sizing: border-box;
+      padding: 42px;
+      border: 1px solid #e5d8c8;
+      border-radius: 20px;
+      background: #fffdf9;
+      box-shadow: 0 24px 80px rgb(67 46 29 / 8%);
+    }
+
+    .logo {
+      display: inline-block;
+      margin-bottom: 46px;
+      color: #493629;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      text-decoration: none;
+    }
+
+    .logo span {
+      color: #98724e;
+    }
+
+    .logo i {
+      color: #c99b68;
+      font-style: normal;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: #98724e;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(30px, 6vw, 38px);
+      font-weight: 400;
+      letter-spacing: -1px;
+      line-height: 1.2;
+    }
+
+    h1 em {
+      color: #98724e;
+      font-weight: 400;
+    }
+
+    .intro {
+      margin: 14px 0 30px;
+      color: #81756a;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .field {
+      margin-bottom: 21px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 9px;
+      color: #493629;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 49px;
+      box-sizing: border-box;
+      padding: 0 14px;
+      border: 1px solid #e3d8ca;
+      border-radius: 9px;
+      outline: none;
+      background: #fffefa;
+      color: #33271f;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .field input:focus {
+      border-color: #98724e;
+      box-shadow: 0 0 0 3px rgb(152 114 78 / 13%);
+    }
+
+    .forgot {
+      margin: -5px 0 23px;
+      text-align: right;
+      font-size: 12px;
+    }
+
+    .forgot a,
+    .signup-link a {
+      color: #795336;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .forgot a:hover,
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+
+    .captcha {
+      margin: 8px 0 22px;
+      overflow-x: auto;
+    }
+
+    #login-button {
+      width: 100%;
+      min-height: 51px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: #493629;
+      color: #fffaf4;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #login-button:hover:not(:disabled) {
+      background: #624832;
+    }
+
+    #login-button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    #form-message {
+      display: none;
+      margin: 15px 0 0;
+      padding: 12px;
+      border: 1px solid #e4d1b7;
+      border-radius: 8px;
+      background: #f8efe2;
+      color: #67482d;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    #form-message.visible {
+      display: block;
+    }
+
+    #form-message.error {
+      border-color: #e8c5bc;
+      background: #fff1ed;
+      color: #923b2d;
+    }
+
+    #form-message.success {
+      border-color: #c5dec9;
+      background: #edf8ef;
+      color: #286338;
+    }
+
+    .signup-link {
+      margin: 27px 0;
+      color: #81756a;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .back-link {
+      display: block;
+      color: #81756a;
+      font-size: 12px;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      color: #493629;
+    }
+
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 30px 24px;
+      }
+
+      .logo {
+        margin-bottom: 35px;
+      }
+    }
+  </style>
+</BaseLayout>

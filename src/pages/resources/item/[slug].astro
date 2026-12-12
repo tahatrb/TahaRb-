@@ -1,0 +1,1007 @@
+
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { categories } from "../../../data/resources.js";
+import { resourceDetails } from "../../../data/resourceDetails.js";
+
+function makeSlug(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const allResources = Object.entries(categories).flatMap(
+  ([categorySlug, category]) =>
+    category.resources.map((resource) => ({
+      ...resource,
+      slug: makeSlug(resource.name),
+      categorySlug,
+     categoryName: category.title ?? categorySlug,
+    }))
+);
+
+export function getStaticPaths() {
+  return Object.entries(categories).flatMap(
+    ([categorySlug, category]) =>
+      category.resources.map((resource) => {
+        const slug = resource.name
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+
+        return {
+          params: { slug },
+          props: {
+            resource: {
+              ...resource,
+             slug,
+categorySlug,
+categoryName: category.title ?? categorySlug,
+            },
+          },
+        };
+      })
+  );
+}
+
+const { resource } = Astro.props;
+
+type ResourceSlug = keyof typeof resourceDetails;
+
+const resourceSlug = resource.slug as ResourceSlug;
+const details = resourceDetails[resourceSlug];
+
+const pageTitle = `${resource.name} Guide | TahaRb`;
+const pageDescription = details?.introduction ?? resource.description;
+
+const relatedResources = (details?.related ?? [])
+  .map((slug: string) =>
+    allResources.find((item) => item.slug === slug)
+  )
+  .filter((item) => item !== undefined);
+
+const visualThemes = {
+  canva: {
+    label: "DESIGN STUDIO",
+    heading: "Turn your ideas into visual content.",
+    description: "Explore layouts, typography, colors, and visual storytelling.",
+    symbol: "C",
+    colors: ["#6c4cf1", "#00c4cc", "#ff8066"],
+  },
+  chatgpt: {
+    label: "AI WORKSPACE",
+    heading: "Think, create, and solve problems.",
+    description: "Turn questions into ideas, drafts, and practical next steps.",
+    symbol: "AI",
+    colors: ["#10a37f", "#d8f3e8", "#263b35"],
+  },
+};
+
+const theme = visualThemes[
+  resource.slug as keyof typeof visualThemes
+] ?? {
+  label: "RESOURCE SPOTLIGHT",
+  heading: `Explore what ${resource.name} can help you do.`,
+  description: resource.description,
+  symbol: resource.name.slice(0, 1).toUpperCase(),
+  colors: ["#315d38", "#dfe9d8", "#d7b98e"],
+};
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <main class="resource-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span>/</span>
+      <a href="/resources">Resources</a>
+      <span>/</span>
+      <a href={`/resources/${resource.categorySlug}`}>
+        {resource.categoryName}
+      </a>
+      <span>/</span>
+      <span aria-current="page">{resource.name}</span>
+    </nav>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">TAHARB RESOURCE GUIDE</p>
+        <h1>{resource.name}</h1>
+
+        {details?.tagline && <p class="tagline">{details.tagline}</p>}
+
+        <p class="intro">{pageDescription}</p>
+
+        <div class="actions">
+          <a
+            class="button primary"
+            href={details?.officialUrl ?? resource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visit Official Website <span aria-hidden="true">↗</span>
+          </a>
+
+          {details?.pricingUrl && (
+            <a
+              class="button secondary"
+              href={details.pricingUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Pricing
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div class={`visual visual-${resource.slug}`} aria-label={`${resource.name} visual introduction`} role="img">
+        <div class="visual-top">
+          <span class="visual-dot"></span>
+          <span class="visual-dot"></span>
+          <span class="visual-dot"></span>
+          <span class="visual-label">{theme.label}</span>
+        </div>
+
+        <div class="visual-content">
+          <div class="visual-symbol">{theme.symbol}</div>
+          <p class="visual-kicker">IDEAS INTO ACTION</p>
+          <h2>{theme.heading}</h2>
+          <p>{theme.description}</p>
+
+          <div class="visual-palette">
+            {theme.colors.map((color) => (
+              <span style={`--swatch: ${color}`}></span>
+            ))}
+          </div>
+        </div>
+
+        <span class="visual-decoration decoration-one"></span>
+        <span class="visual-decoration decoration-two"></span>
+      </div>
+    </section>
+
+    <div class="trust-note">
+      <span aria-hidden="true">✓</span>
+      <p>
+        A practical guide from TahaRb. Check the official website for the
+        latest features, availability, and pricing.
+      </p>
+    </div>
+
+    {details ? (
+      <>
+        <section class="section">
+          <header class="section-heading">
+            <p class="eyebrow">01 / USE CASES</p>
+            <h2>What can you use {resource.name} for?</h2>
+            <p>Start with a goal, then choose the features that fit your work.</p>
+          </header>
+
+          <div class="use-grid">
+            {details.bestFor.map((item: string, index: number) => (
+              <article class="info-card use-card">
+                <span class="card-index">{String(index + 1).padStart(2, "0")}</span>
+                <p>{item}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="section">
+          <header class="section-heading">
+            <p class="eyebrow">02 / KEY FEATURES</p>
+            <h2>Tools for getting things done</h2>
+            <p>Understand the practical value of the main features.</p>
+          </header>
+
+          <div class="feature-grid">
+            {details.features.map((feature: { title: string; description: string }, index: number) => (
+              <article class="feature-card">
+                <div class="feature-topline">
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  <span class="feature-mark" aria-hidden="true">↗</span>
+                </div>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="section">
+          <header class="section-heading">
+            <p class="eyebrow">03 / YOUR FIRST PROJECT</p>
+            <h2>How to get started</h2>
+          </header>
+
+          <ol class="steps">
+            {details.gettingStarted.map((step, index) => (
+              <li class="step">
+                <span class="step-number">{index + 1}</span>
+                <div>
+                  <h3>Step {index + 1}</h3>
+                  <p>{step}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {details.examplePrompt && (
+          <section class="example-section">
+            <div class="example-copy">
+              <p class="eyebrow">04 / TRY IT YOURSELF</p>
+              <h2>A practical example</h2>
+              <p>
+                Start with this example, then customize it for your own project.
+              </p>
+            </div>
+
+            <div class="prompt-card">
+              <div class="prompt-top">
+                <span>STARTER PROMPT</span>
+                <span aria-hidden="true">✳</span>
+              </div>
+
+              <blockquote>{details.examplePrompt}</blockquote>
+
+              <button class="copy-button" type="button" data-copy={details.examplePrompt}>
+                Copy example <span aria-hidden="true">⧉</span>
+              </button>
+
+              <p class="copy-status" aria-live="polite"></p>
+            </div>
+          </section>
+        )}
+
+        <section class="section">
+          <header class="section-heading">
+            <p class="eyebrow">05 / MAKE AN INFORMED CHOICE</p>
+            <h2>Limitations and pricing</h2>
+          </header>
+
+          <div class="consider-grid">
+            <article class="info-card">
+              <h3>Things to consider</h3>
+              <ul class="limitations">
+                {details.limitations.map((item: string) => <li>{item}</li>)}
+              </ul>
+            </article>
+
+            <article class="pricing-card">
+              <span class="pricing-icon" aria-hidden="true">$</span>
+              <h3>Understand the cost</h3>
+              <p>{details.pricingNote}</p>
+
+              <a
+                href={details.pricingUrl ?? details.officialUrl ?? resource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Check official information ↗
+              </a>
+            </article>
+          </div>
+        </section>
+      </>
+    ) : (
+      <section class="section">
+        <header class="section-heading">
+          <p class="eyebrow">RESOURCE OVERVIEW</p>
+          <h2>Getting started with {resource.name}</h2>
+          <p>{resource.description}</p>
+        </header>
+
+        <div class="consider-grid">
+          <article class="info-card">
+            <h3>Explore its features</h3>
+            <p>
+              Visit the official website to discover its tools, documentation,
+              and available plans.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h3>Evaluate your needs</h3>
+            <p>
+              Check the requirements, pricing, privacy information, and terms
+              before deciding whether it suits your project.
+            </p>
+          </article>
+        </div>
+      </section>
+    )}
+
+    {relatedResources.length > 0 && (
+      <section class="section related-section">
+        <header class="section-heading">
+          <p class="eyebrow">KEEP EXPLORING</p>
+          <h2>Related resources</h2>
+          <p>Discover other tools that can complement your workflow.</p>
+        </header>
+
+        <div class="related-grid">
+          {relatedResources.map((item: (typeof allResources)[number]) => (
+            <a class="related-card" href={`/resources/item/${item.slug}`}>
+              <span class="related-arrow" aria-hidden="true">↗</span>
+              <h3>{item.name}</h3>
+              <p>{item.description}</p>
+              <span class="read-more">Read resource guide →</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="bottom-cta">
+      <p class="eyebrow">YOUR NEXT DISCOVERY</p>
+      <h2>Keep building. Keep learning.</h2>
+      <p>
+        Explore the TahaRb directory to find more resources for your next idea.
+      </p>
+      <a class="button primary" href="/resources">Explore All Resources →</a>
+    </section>
+
+    <footer class="page-footer">
+      <a href={`/resources/${resource.categorySlug}`}>← Back to {resource.categoryName}</a>
+      <a href="/resources">Browse all resources →</a>
+    </footer>
+  </main>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const text = button.dataset.copy ?? "";
+      const status = button.parentElement?.querySelector(".copy-status");
+
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied!";
+        if (status) status.textContent = "Example copied to your clipboard.";
+      } catch {
+        if (status) {
+          status.textContent = "Clipboard unavailable. Please copy the example manually.";
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  .resource-page {
+    width: min(1120px, calc(100% - 40px));
+    margin-inline: auto;
+    padding: 34px 0 80px;
+    color: #232820;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 38px;
+    color: #85897f;
+    font-size: 0.84rem;
+  }
+
+  .breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover,
+  .page-footer a:hover {
+    color: #397044;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    padding: 28px 0 44px;
+  }
+
+  .eyebrow {
+    color: #4c7952;
+    font-size: 0.73rem;
+    font-weight: 750;
+    letter-spacing: 0.14em;
+    line-height: 1.7;
+  }
+
+  .hero h1 {
+  margin: 12px 0;
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+  .tagline {
+    font-size: 1.12rem;
+    font-weight: 650;
+    line-height: 1.6;
+  }
+
+  .intro {
+    color: #62695f;
+    font-size: 1rem;
+    line-height: 1.9;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 25px;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  .primary {
+    background: #294d32;
+    color: white;
+  }
+
+  .primary:hover {
+    background: #1e3c26;
+  }
+
+  .secondary {
+    border: 1px solid #dfe3d9;
+    color: #293329;
+  }
+
+  .secondary:hover {
+    background: #f4f6f0;
+  }
+
+  .visual {
+    position: relative;
+    isolation: isolate;
+    min-height: 380px;
+    overflow: hidden;
+    padding: 20px;
+    border: 1px solid #e5e5df;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #f5f1ff, #e6f2e8 60%, #fff0df);
+  }
+
+  .visual-canva {
+    background: linear-gradient(140deg, #d8d0ff, #f8d9ed 52%, #c5f4e9);
+  }
+
+  .visual-chatgpt {
+    background: linear-gradient(140deg, #d4eee5, #f3f7f0 55%, #c5e2d5);
+  }
+
+  .visual-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .visual-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(40 40 40 / 22%);
+  }
+
+  .visual-label {
+    margin-left: auto;
+    color: #333a33;
+    font-size: 0.67rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+  }
+
+  .visual-content {
+    position: relative;
+    z-index: 2;
+    max-width: 330px;
+    margin: 35px auto 0;
+    padding: 26px;
+    border: 1px solid rgb(255 255 255 / 80%);
+    border-radius: 18px;
+    background: rgb(255 255 255 / 78%);
+    box-shadow: 0 20px 55px rgb(50 50 50 / 8%);
+    backdrop-filter: blur(8px);
+  }
+
+  .visual-symbol {
+    display: flex;
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: #2d4034;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 750;
+  }
+
+  .visual-canva .visual-symbol {
+    background: linear-gradient(135deg, #7451ed, #00b8b8);
+  }
+
+  .visual-kicker {
+    margin-top: 24px;
+    color: #4c7952;
+    font-size: 0.68rem;
+    font-weight: 750;
+    letter-spacing: 0.14em;
+  }
+
+  .visual-content h2 {
+    margin: 10px 0;
+    font-size: clamp(1.55rem, 3vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.045em;
+  }
+
+  .visual-content > p:not(.visual-kicker) {
+    color: #62695f;
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .visual-palette {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .visual-palette span {
+    width: 35px;
+    height: 9px;
+    border-radius: 999px;
+    background: var(--swatch);
+  }
+
+  .visual-decoration {
+    position: absolute;
+    z-index: -1;
+    width: 140px;
+    height: 140px;
+    border: 22px solid rgb(255 255 255 / 35%);
+    border-radius: 50%;
+  }
+
+  .decoration-one {
+    top: 30px;
+    right: -45px;
+  }
+
+  .decoration-two {
+    bottom: -70px;
+    left: -35px;
+    width: 190px;
+    height: 190px;
+  }
+
+  .trust-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 17px 20px;
+    border: 1px solid #e5e9e0;
+    border-radius: 12px;
+    background: #fafbf8;
+  }
+
+  .trust-note > span {
+    color: #397044;
+    font-weight: 800;
+  }
+
+  .trust-note p {
+    margin: 0;
+    color: #62695f;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .section {
+    padding-top: 58px;
+  }
+
+  .section-heading {
+    max-width: 720px;
+    margin-bottom: 24px;
+  }
+
+  .section-heading h2,
+  .example-copy h2 {
+    margin: 10px 0;
+    font-size: clamp(1.8rem, 4vw, 2.55rem);
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+  }
+
+  .section-heading > p:last-child,
+  .example-copy > p:last-child {
+    color: #686e64;
+    line-height: 1.8;
+  }
+
+  .use-grid,
+  .feature-grid,
+  .consider-grid,
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .info-card,
+  .feature-card {
+    min-width: 0;
+    padding: 25px;
+    border: 1px solid #e6e9e1;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .use-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .card-index,
+  .feature-number {
+    color: #4c7952;
+    font-size: 0.8rem;
+    font-weight: 750;
+  }
+
+  .use-card p,
+  .feature-card p,
+  .info-card p {
+    margin: 0;
+    color: #62695f;
+    line-height: 1.85;
+  }
+
+  .feature-card {
+    background: #fafbf8;
+  }
+
+  .feature-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #4c7952;
+    font-weight: 750;
+  }
+
+  .feature-mark {
+    display: flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e1e7dc;
+    border-radius: 50%;
+  }
+
+  .feature-card h3,
+  .info-card h3,
+  .pricing-card h3 {
+    margin: 17px 0 10px;
+    font-size: 1.18rem;
+  }
+
+  .steps {
+    display: grid;
+    gap: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step {
+    display: flex;
+    gap: 18px;
+    padding: 22px 0;
+    border-bottom: 1px solid #e6e9e1;
+  }
+
+  .step-number {
+    display: flex;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #294d32;
+    color: white;
+    font-weight: 750;
+  }
+
+  .step h3 {
+    margin: 3px 0 7px;
+    font-size: 1.05rem;
+  }
+
+  .step p {
+    margin: 0;
+    color: #62695f;
+    line-height: 1.85;
+  }
+
+  .example-section {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 32px;
+    align-items: start;
+    margin-top: 58px;
+    padding: clamp(24px, 5vw, 42px);
+    border-radius: 20px;
+    background: #f1f4ec;
+  }
+
+  .prompt-card {
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid #e2e7dc;
+    border-radius: 14px;
+    background: white;
+  }
+
+  .prompt-top {
+    display: flex;
+    justify-content: space-between;
+    color: #4c7952;
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+  }
+
+  blockquote {
+    margin: 22px 0;
+    padding-left: 18px;
+    border-left: 3px solid #83a982;
+    color: #4c5349;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+  }
+
+  .copy-button {
+    padding: 11px 15px;
+    border: 0;
+    border-radius: 8px;
+    background: #294d32;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+
+  .copy-button:hover {
+    background: #1e3c26;
+  }
+
+  .copy-status {
+    min-height: 1.5em;
+    margin-bottom: 0;
+    color: #397044;
+    font-size: 0.85rem;
+  }
+
+  .limitations {
+    padding-left: 20px;
+    color: #62695f;
+    line-height: 1.9;
+  }
+
+  .limitations li + li {
+    margin-top: 10px;
+  }
+
+  .pricing-card {
+    padding: 27px;
+    border-radius: 14px;
+    background: #f3f5ef;
+  }
+
+  .pricing-icon {
+    display: flex;
+    width: 38px;
+    height: 38px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #294d32;
+    color: white;
+    font-weight: 750;
+  }
+
+  .pricing-card p {
+    color: #62695f;
+    line-height: 1.85;
+  }
+
+  .pricing-card a {
+    display: inline-block;
+    margin-top: 10px;
+    color: #315d38;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .related-card {
+    position: relative;
+    padding: 25px;
+    border: 1px solid #e6e9e1;
+    border-radius: 14px;
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .related-card:hover {
+    transform: translateY(-3px);
+    border-color: #b9c8b8;
+  }
+
+  .related-card h3 {
+    margin: 0 30px 10px 0;
+  }
+
+  .related-card p {
+    color: #62695f;
+    line-height: 1.8;
+  }
+
+  .related-arrow {
+    position: absolute;
+    top: 23px;
+    right: 23px;
+    color: #397044;
+  }
+
+  .read-more {
+    color: #397044;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .bottom-cta {
+    margin-top: 60px;
+    padding: clamp(30px, 6vw, 50px);
+    border-radius: 20px;
+    background: #f1f4ec;
+    text-align: center;
+  }
+
+  .bottom-cta h2 {
+    margin: 12px 0;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    letter-spacing: -0.04em;
+  }
+
+  .bottom-cta > p:not(.eyebrow) {
+    max-width: 560px;
+    margin: 0 auto 22px;
+    color: #62695f;
+    line-height: 1.8;
+  }
+
+  .page-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 30px;
+    margin-top: 40px;
+    border-top: 1px solid #e6e9e1;
+  }
+
+  .page-footer a {
+    color: #397044;
+    font-weight: 650;
+    text-decoration: none;
+  }
+
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+
+    .visual {
+      min-height: 340px;
+    }
+
+    .example-section {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .resource-page {
+      width: calc(100% - 32px);
+      padding-top: 25px;
+    }
+
+    .breadcrumb {
+      gap: 7px;
+    }
+
+    .use-grid,
+    .feature-grid,
+    .consider-grid,
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .actions {
+      flex-direction: column;
+    }
+
+    .actions .button {
+      width: 100%;
+    }
+
+    .visual {
+      min-height: 320px;
+      padding: 15px;
+    }
+
+    .visual-content {
+      padding: 21px;
+    }
+
+    .example-section {
+      padding: 22px;
+    }
+
+    .prompt-card,
+    .info-card,
+    .feature-card,
+    .pricing-card {
+      padding: 21px;
+    }
+
+    .page-footer {
+      flex-direction: column;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button,
+    .related-card {
+      transition: none;
+    }
+
+    .button:hover,
+    .related-card:hover {
+      transform: none;
+    }
+  }
+</style>

@@ -1,0 +1,163 @@
+
+<footer class="shop-footer">
+  <div class="footer-container">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a href="/shop" class="logo">
+          Taha<span>Rb</span>
+        </a>
+        <p>
+          Art, individuality and modern streetwear.
+          Discover pieces made to express your style.
+        </p>
+      </div>
+
+      <div class="footer-column">
+        <h2>Explore</h2>
+        <a href="/shop">Shop</a>
+        <a href="/products">All Products</a>
+        <a href="/">TahaRb Website</a>
+      </div>
+
+      <div class="footer-column">
+        <h2>Support</h2>
+        <a href="/contact">Contact</a>
+        <a href="/policies#privacy-policy">Privacy Policy</a>
+<a href="/policies#terms">Terms & Conditions</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {new Date().getFullYear()} TahaRb. All rights reserved.</p>
+      <span>ART MEETS STREETWEAR.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .shop-footer {
+    margin-top: 64px;
+    padding: 48px 0 22px;
+    background: #0b0b0b;
+    border-top: 1px solid rgba(185, 154, 91, 0.25);
+  }
+
+  .footer-container {
+    width: min(100% - 36px, 1280px);
+    margin-inline: auto;
+  }
+
+  .footer-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px 24px;
+    padding-bottom: 38px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+    max-width: 340px;
+  }
+
+  .logo {
+    display: inline-block;
+    margin-bottom: 14px;
+    color: #f4efe5;
+    font-size: 29px;
+    font-weight: 700;
+    letter-spacing: -1.5px;
+  }
+
+  .logo span {
+    color: #b99a5b;
+  }
+
+  .footer-brand p {
+    max-width: 300px;
+    margin: 0;
+    color: #99948b;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .footer-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+  }
+
+  .footer-column h2 {
+    margin: 0 0 4px;
+    color: #b99a5b;
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+
+  .footer-column a {
+    color: #aaa49a;
+    font-size: 13px;
+    transition: color 0.2s ease;
+  }
+
+  .footer-column a:hover {
+    color: #f4efe5;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid #292722;
+  }
+
+  .footer-bottom p,
+  .footer-bottom span {
+    margin: 0;
+    color: #77736b;
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .footer-bottom span {
+    color: #b99a5b;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+  }
+
+  @media (min-width: 600px) {
+    .footer-container {
+      width: min(100% - 64px, 1280px);
+    }
+
+    .footer-main {
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 35px;
+    }
+
+    .footer-brand {
+      grid-column: auto;
+    }
+
+    .footer-bottom {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .shop-footer {
+      margin-top: 100px;
+      padding-top: 65px;
+    }
+
+    .footer-main {
+      padding-bottom: 55px;
+    }
+  }
+</style>

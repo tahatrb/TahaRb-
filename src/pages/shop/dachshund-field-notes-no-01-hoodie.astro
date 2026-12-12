@@ -1,0 +1,1110 @@
+
+
+---
+import ShopLayout from "../../layouts/ShopLayout.astro";
+import { dachshundHoodieSEO } from "../../lib/seo/dachshund-hoodie";
+import { getSupabaseAdmin } from "../../lib/server/supabase-admin";
+
+export const prerender = false;
+
+const slug = "dachshund-field-notes-no-01-hoodie";
+
+const supabase = getSupabaseAdmin();
+
+const { data: productData, error: productError } = await supabase
+  .from("products")
+  .select(`
+    name,
+    slug,
+    description,
+    price,
+    currency,
+    status,
+    product_variants (
+      size,
+      color,
+      price_override,
+      is_active
+    )
+  `)
+  .eq("slug", slug)
+  .eq("status", "active")
+  .maybeSingle();
+
+if (productError) {
+  console.error("Hoodie SEO data error:", productError.message);
+}
+
+const productName = productData?.name || "Dachshund Field Notes No. 01 Hoodie";
+const productDescription = dachshundHoodieSEO.description;
+
+const seoTitle = dachshundHoodieSEO.title;
+
+const activeVariants = (productData?.product_variants || [])
+  .filter((variant) => variant.is_active);
+
+const dynamicOffers = activeVariants.map((variant) => ({
+  "@type": "Offer",
+  name: `Size ${variant.size} - ${variant.color}`,
+  price: Number(variant.price_override ?? productData?.price ?? 0).toFixed(2),
+priceCurrency: productData?.currency || "USD",
+  url: dachshundHoodieSEO.canonical,
+}));
+
+const faqItems = [
+  {
+    question: "What sizes are available?",
+    answer: "The Dachshund Field Notes No. 01 Hoodie is available in S, M, L, XL and 2XL."
+  },
+  {
+    question: "How much does the hoodie cost?",
+    answer: "Sizes S, M, L and XL are priced at $25.50. Size 2XL is priced at $28.00."
+  },
+  {
+    question: "What color is the hoodie?",
+    answer: "This design is printed on a black Unisex College Hoodie."
+  },
+  {
+    question: "What is the Dachshund Field Notes design?",
+    answer: "It is a dachshund-themed graphic design from the Dachshund Field Notes collection by TahaRb."
+  },
+  {
+    question: "How do I order the hoodie?",
+    answer: "Choose your preferred size on this product page, select your quantity and use Add to Cart to begin your order."
+  }
+];
+
+const faqStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer
+    }
+  }))
+};
+const structuredData = {
+  ...dachshundHoodieSEO.structuredData,
+  name: productName,
+  description: productDescription,
+  offers: productData
+    ? dynamicOffers
+    : dachshundHoodieSEO.structuredData.offers,
+};
+---
+
+
+<ShopLayout
+  title={seoTitle}
+  description={productDescription}
+>
+  <Fragment slot="head">
+    <link rel="canonical" href={dachshundHoodieSEO.canonical} />
+
+    <meta property="og:type" content="product" />
+    <meta property="og:title" content={seoTitle} />
+    <meta property="og:description" content={productDescription} />
+    <meta property="og:url" content={dachshundHoodieSEO.canonical} />
+    <meta property="og:image" content={dachshundHoodieSEO.image} />
+
+    <meta name="twitter:card" content={dachshundHoodieSEO.twitter.card} />
+    <meta name="twitter:title" content={seoTitle} />
+    <meta name="twitter:description" content={productDescription} />
+    <meta name="twitter:image" content={dachshundHoodieSEO.image} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqStructuredData)} />  </Fragment>
+  <section class="product-page">
+    <a href="/shop" class="back-link"> ⏪ Back to shop</a>
+
+    <div id="product-content" class="product-layout">
+      <div class="product-gallery">
+        <div class="product-image">
+          <div id="product-image-placeholder">
+            Loading product...
+          </div>
+          <img id="main-product-image" alt="" hidden />
+        </div>
+
+        <div class="product-thumbnails" aria-label="Product images">
+          <button type="button" class="product-thumbnail active" data-gallery-src="/images/dachshund-sweatshirt-hoodie-black-front.webp" aria-label="View hoodie front">
+            <img src="/images/dachshund-sweatshirt-hoodie-black-front.webp" alt="Hoodie front" />
+          </button>
+
+          <button type="button" class="product-thumbnail" data-gallery-src="/images/dachshund-sweatshirt-hoodie-black-back.webp" aria-label="View hoodie back">
+            <img src="/images/dachshund-sweatshirt-hoodie-black-back.webp" alt="Hoodie back" />
+          </button>
+
+          <button type="button" class="product-thumbnail" data-gallery-src="/images/dachshund-hoodie-lifestyle.webp" aria-label="View hoodie lifestyle photo">
+            <img src="/images/dachshund-hoodie-lifestyle.webp" alt="Hoodie lifestyle" />
+          </button>
+
+          <button type="button" class="product-thumbnail" data-gallery-src="/images/dachshund-minimalist-dog-art-detail.webp" aria-label="View dachshund artwork">
+            <img src="/images/dachshund-minimalist-dog-art-detail.webp" alt="Dachshund artwork detail" />
+          </button>
+        </div>
+      </div>
+      <div class="product-details">
+  <p class="eyebrow">DACHSHUND FIELD NOTES</p>
+  <h1 id="product-name">Graphic Dachshund Hoodie | Minimalist Dachshund Art</h1>
+  <p class="product-subtitle">No. 01 | Original Graphic Hoodie</p>
+  <p id="product-price" class="price"></p>
+  <p id="product-description" class="description"></p>
+
+        <div class="option-group">
+          <label for="variant-select">Available option</label>
+          <select id="variant-select" disabled>
+            <option value="">Loading options...</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label for="quantity">Quantity</label>
+          <input
+            id="quantity"
+            type="number"
+            min="1"
+            max="10"
+            value="1"
+          />
+        </div>
+
+        <button id="add-to-cart" type="button" disabled>
+          ADD TO CART
+        </button>
+
+        <p id="product-message" role="status" aria-live="polite"></p>
+
+        <div class="product-accordions">
+          <details class="product-accordion">
+            <summary>Product Details</summary>
+            <div class="accordion-content">
+              <p>Black Unisex College Hoodie featuring the Dachshund Field Notes No. 01 graphic.</p>
+              <p>Available sizes: S, M, L, XL and 2XL.</p>
+              <p><div class="product-specifications">
+  <h3>Embroidery Specifications</h3>
+  <p>
+    This product supports several embroidery placement options,
+    with artwork dimensions varying by placement.
+  </p>
+
+  <div class="specification-table-wrapper">
+    <table class="specification-table">
+      <thead>
+        <tr>
+          <th>Placement</th>
+          <th>Available Sizes</th>
+          <th>Embroidery File Size</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Left Chest</td>
+          <td>All sizes</td>
+          <td>10.16 × 10.16 cm</td>
+        </tr>
+        <tr>
+          <td>Centered</td>
+          <td>All sizes</td>
+          <td>10.16 × 10.16 cm</td>
+        </tr>
+        <tr>
+          <td>Large Front</td>
+          <td>All sizes</td>
+          <td>25.40 × 15.24 cm</td>
+        </tr>
+        <tr>
+          <td>Left Wrist</td>
+          <td>All sizes</td>
+          <td>5.08 × 7.62 cm</td>
+        </tr>
+        <tr>
+          <td>Right Wrist</td>
+          <td>All sizes</td>
+          <td>5.08 × 7.62 cm</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="specification-note">
+    Measurements refer to the embroidery artwork file dimensions.
+    Actual placement and appearance may vary slightly by garment size.
+  </p>
+</div></p>
+            </div>
+          </details>
+          <details class="product-accordion">
+            <summary>Shipping Details</summary>
+            <div class="accordion-content">
+              <p>Shipping rates are calculated using your delivery address. Available shipping options and prices are shown at checkout.</p>
+              <p>Customs duties or import taxes may apply separately, depending on your destination.</p>
+              
+<div class="shipping-information">
+  <h3>Shipping & Delivery</h3>
+  <p>
+    Every TahaRb order is prepared for fulfillment after purchase.
+    Shipping options and costs are calculated according to your
+    delivery address.
+  </p>
+
+  <h4>Shipping Rates</h4>
+  <p>
+    Enter your delivery address at checkout to see the available
+    shipping methods and their prices before completing your order.
+  </p>
+
+  <h4>Delivery Times</h4>
+  <p>
+    Delivery estimates depend on the destination, selected shipping
+    method and fulfillment process. Available estimates are shown
+    during checkout when provided by the shipping service.
+  </p>
+
+  <h4>International Orders & Customs</h4>
+  <p>
+    International shipments may be subject to customs duties,
+    import taxes or other fees imposed by the destination country.
+    These charges are not included in the shipping price and may
+    be collected when your package arrives.
+  </p>
+
+  <h4>Order Tracking</h4>
+  <p>
+    When tracking information becomes available, you can use it
+    to follow your shipment through the carrier's tracking service.
+  </p>
+
+  <h4>Shipping Address</h4>
+  <p>
+    Please check that your delivery address and contact details
+    are correct before placing your order. Incorrect or incomplete
+    information may cause delivery delays.
+  </p>
+</div>
+
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="recommended-products" aria-labelledby="recommended-products-title">
+    <p class="section-eyebrow">EXPLORE TAHA RB</p>
+    <h2 id="recommended-products-title">More to discover</h2>
+    <div id="recommended-products-grid" class="recommended-products-grid"></div>
+    <p id="recommended-products-message" role="status" aria-live="polite"></p>
+  </section>
+  
+<section class="product-story" aria-labelledby="product-story-title">
+  <p class="section-eyebrow">DACHSHUND FIELD NOTES</p>
+
+  <h2 id="product-story-title">A little character in every detail.</h2>
+
+  <p>
+    Meet Dachshund Field Notes No. 01, a black graphic hoodie celebrating
+    the unmistakable personality of the dachshund. Part of the Dachshund
+    Field Notes collection by TahaRb, this design brings a distinctive
+    canine-inspired touch to everyday style.
+  </p>
+
+  <p>
+    Printed on a black Unisex College Hoodie, it combines expressive
+    graphic design with an individual point of view. Choose from sizes
+    S, M, L, XL and 2XL.
+  </p>
+
+  <p class="product-story-signoff">
+    A TahaRb original. Wear your individuality.
+  </p>
+</section>
+
+
+  <section class="product-faq" aria-labelledby="product-faq-title">
+    <p class="section-eyebrow">NEED TO KNOW</p>
+    <h2 id="product-faq-title">Frequently asked questions</h2>
+    {faqItems.map((item) => (
+      <details class="faq-item">
+        <summary>{item.question}</summary>
+        <p>{item.answer}</p>
+      </details>
+    ))}
+  </section>
+</ShopLayout>
+
+<script>
+  interface ProductVariant {
+    id: string;
+    size: string | null;
+    color: string | null;
+    price: number;
+    is_active: boolean;
+  }
+
+  interface Product {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    price: number;
+    currency: string;
+    image_url: string | null;
+    product_variants: ProductVariant[];
+  }
+
+  interface ProductsResponse {
+    success: boolean;
+    products: Product[];
+  }
+
+  const slug = window.location.pathname
+    .split("/")
+    .filter(Boolean)
+    .pop();
+
+ 
+const nameElement = document.getElementById("product-name") as HTMLElement | null;
+const priceElement = document.getElementById("product-price") as HTMLElement | null;
+const descriptionElement = document.getElementById("product-description") as HTMLElement | null;
+
+const imageElement = document.getElementById("main-product-image") as HTMLImageElement | null;
+const placeholder = document.getElementById("product-image-placeholder") as HTMLElement | null;
+
+const variantSelect = document.getElementById("variant-select") as HTMLSelectElement | null;
+const quantityInput = document.getElementById("quantity") as HTMLInputElement | null;
+const addButton = document.getElementById("add-to-cart") as HTMLButtonElement | null;
+const messageElement = document.getElementById("product-message") as HTMLElement | null;
+
+
+  let currentProduct: Product | null = null;
+
+  function showMessage(message: string) {
+    if (messageElement) messageElement.textContent = message;
+  }
+
+  function formatPrice(amount: number, currency: string) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+    }).format(amount);
+  }
+
+    
+  function renderRecommendedProducts(products: Product[]) {
+    const grid = document.getElementById("recommended-products-grid");
+    const message = document.getElementById("recommended-products-message");
+
+    if (!grid || !message) return;
+
+    const recommendations = products.filter(
+      (product) =>
+        product.slug !== slug &&
+        product.product_variants?.length > 0
+    );
+
+    grid.innerHTML = "";
+
+    if (!recommendations.length) {
+      message.textContent = "More products are coming soon.";
+      return;
+    }
+
+    message.textContent = "";
+
+    recommendations.forEach((product) => {
+      const card = document.createElement("article");
+      card.className = "recommended-product-card";
+
+      const image = document.createElement("img");
+      image.className = "recommended-product-image";
+      image.src = product.image_url || "/images/product-placeholder.png";
+      image.alt = product.name;
+      image.loading = "lazy";
+
+      const name = document.createElement("h3");
+      name.textContent = product.name;
+
+      const price = document.createElement("p");
+      price.className = "recommended-product-price";
+
+      const selector = document.createElement("select");
+      selector.className = "recommended-product-variant";
+      selector.setAttribute("aria-label", `Choose an option for ${product.name}`);
+
+      product.product_variants.forEach((variant) => {
+        const option = document.createElement("option");
+        option.value = variant.id;
+        option.textContent = [variant.size, variant.color]
+          .filter(Boolean)
+          .join(" / ") || "Standard option";
+        selector.appendChild(option);
+      });
+
+      const updateCardPrice = () => {
+        const selected = product.product_variants.find(
+          (variant) => variant.id === selector.value
+        );
+
+        if (selected) {
+          price.textContent = formatPrice(selected.price, product.currency);
+        }
+      };
+
+      selector.addEventListener("change", updateCardPrice);
+      updateCardPrice();
+
+      const addButton = document.createElement("button");
+      addButton.type = "button";
+      addButton.className = "recommended-product-add";
+      addButton.textContent = "ADD TO CART";
+
+      const feedback = document.createElement("p");
+      feedback.className = "recommended-product-feedback";
+      feedback.setAttribute("role", "status");
+      feedback.setAttribute("aria-live", "polite");
+
+      addButton.addEventListener("click", () => {
+        const variant = product.product_variants.find(
+          (item) => item.id === selector.value
+        );
+
+        if (!variant) {
+          feedback.textContent = "Please select an available option.";
+          return;
+        }
+
+        try {
+          const cart = JSON.parse(
+            localStorage.getItem("taharb-cart") || "[]"
+          );
+
+          if (!Array.isArray(cart)) {
+            throw new Error("Invalid cart.");
+          }
+
+          const existingItem = cart.find(
+            (item: { variantId?: string }) =>
+              item.variantId === variant.id
+          );
+
+          if (existingItem) {
+            existingItem.quantity =
+              (Number(existingItem.quantity) || 0) + 1;
+          } else {
+            cart.push({
+              productId: product.id,
+              variantId: variant.id,
+              name: product.name,
+              slug: product.slug,
+              size: variant.size,
+              color: variant.color,
+              price: variant.price,
+              currency: product.currency,
+              image: product.image_url,
+              quantity: 1,
+            });
+          }
+
+          localStorage.setItem("taharb-cart", JSON.stringify(cart));
+          window.dispatchEvent(new Event("taharb:cart-updated"));
+
+          feedback.textContent = "Added to your cart successfully.";
+        } catch (error) {
+          console.error("Recommendation cart error:", error);
+          feedback.textContent = "Unable to update your cart. Please try again.";
+        }
+      });
+
+      card.appendChild(image);
+card.appendChild(name);
+card.appendChild(price);
+card.appendChild(selector);
+card.appendChild(addButton);
+card.appendChild(feedback);
+      grid.appendChild(card);
+    });
+  }
+
+
+  async function loadProduct() {
+    try {
+      const response = await fetch("/api/products");
+
+      if (!response.ok) {
+        throw new Error("Could not retrieve products.");
+      }
+
+      const result = (await response.json()) as ProductsResponse;
+      renderRecommendedProducts(result.products);
+
+      if (!result.success || !Array.isArray(result.products)) {
+        throw new Error("Invalid product response.");
+      }
+
+      const product = result.products.find(
+        (item) => item.slug === slug
+      );
+
+      if (!product) {
+        throw new Error("Product not found.");
+      }
+
+      if (!product.product_variants?.length) {
+        throw new Error("This product currently has no available options.");
+      }
+
+      currentProduct = product;
+
+      if (nameElement) {
+  nameElement.textContent =
+    "Graphic Dachshund Hoodie | Minimalist Dachshund Art";
+}
+
+      if (descriptionElement) {
+  descriptionElement.textContent =
+    "Meet Dachshund Field Notes No. 01, a black graphic hoodie celebrating the unmistakable personality of the dachshund. Part of the Dachshund Field Notes collection by TahaRb, this design brings a distinctive canine-inspired touch to everyday style. Printed on a black Unisex College Hoodie, it combines expressive graphic design with an individual point of view. Choose from sizes S, M, L, XL and 2XL. A TahaRb original. Wear your individuality.";
+}
+
+      if (imageElement && placeholder && product.image_url) {
+        imageElement.src =
+  product.slug === "dachshund-field-notes-no-01-hoodie"
+    ? "/images/dachshund-sweatshirt-hoodie-black-front.webp"
+    : product.image_url;
+        imageElement.alt = product.name;
+
+        imageElement.onload = () => {
+          imageElement.hidden = false;
+          placeholder.hidden = true;
+        };
+
+        imageElement.onerror = () => {
+          placeholder.textContent = "Product image unavailable";
+        };
+      } else if (placeholder) {
+        placeholder.textContent = "Product image coming soon";
+      }
+
+      if (variantSelect) {
+        variantSelect.innerHTML = "";
+
+        product.product_variants.forEach((variant) => {
+          const option = document.createElement("option");
+          option.value = variant.id;
+
+          const details = [
+            variant.size,
+            variant.color,
+          ].filter(Boolean).join(" / ");
+
+          option.textContent = details || "Standard option";
+          variantSelect.appendChild(option);
+        });
+
+        variantSelect.disabled = false;
+      }
+
+      updatePrice();
+      if (addButton) addButton.disabled = false;
+
+      document.title = "Graphic Dachshund Hoodie | Minimalist Dachshund Art";
+    } catch (error) {
+      console.error("Product loading error:", error);
+
+      if (nameElement) nameElement.textContent = "Product unavailable";
+
+      if (placeholder) {
+        placeholder.textContent =
+          error instanceof Error
+            ? error.message
+            : "Unable to load this product.";
+      }
+
+      if (variantSelect) {
+        variantSelect.innerHTML =
+          '<option value="">No options available</option>';
+      }
+
+      showMessage("Please return to the shop and try again.");
+    }
+  }
+
+  function updatePrice() {
+    if (!currentProduct || !variantSelect || !priceElement) return;
+
+    const variant = currentProduct.product_variants.find(
+      (item) => item.id === variantSelect.value
+    );
+
+    if (!variant) return;
+
+    priceElement.textContent = formatPrice(
+      variant.price,
+      currentProduct.currency
+    );
+  }
+
+  variantSelect?.addEventListener("change", updatePrice);
+
+  addButton?.addEventListener("click", () => {
+    if (!currentProduct || !variantSelect || !quantityInput) return;
+
+    const variant = currentProduct.product_variants.find(
+      (item) => item.id === variantSelect.value
+    );
+
+    if (!variant) {
+      showMessage("Please select an available option.");
+      return;
+    }
+
+    const quantity = Number(quantityInput.value);
+
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      showMessage("Please select a quantity between 1 and 10.");
+      return;
+    }
+
+    try {
+      const cart = JSON.parse(
+        localStorage.getItem("taharb-cart") || "[]"
+      );
+
+      if (!Array.isArray(cart)) {
+        throw new Error("Invalid cart.");
+      }
+
+      const existingItem = cart.find(
+        (item: { variantId?: string }) =>
+          item.variantId === variant.id
+      );
+
+      if (existingItem) {
+        existingItem.quantity =
+          (Number(existingItem.quantity) || 0) + quantity;
+      } else {
+        cart.push({
+          productId: currentProduct.id,
+          variantId: variant.id,
+          name: currentProduct.name,
+          slug: currentProduct.slug,
+          size: variant.size,
+          color: variant.color,
+          price: variant.price,
+          currency: currentProduct.currency,
+          image: currentProduct.image_url,
+          quantity,
+        });
+      }
+
+      localStorage.setItem("taharb-cart", JSON.stringify(cart));
+
+      window.dispatchEvent(new Event("taharb:cart-updated"));
+
+      showMessage("Added to your cart successfully.");
+    } catch (error) {
+      console.error("Cart error:", error);
+      showMessage("Unable to update your cart. Please try again.");
+    }
+  });
+
+  loadProduct();
+</script>
+<script>
+  document.querySelectorAll<HTMLButtonElement>(".product-thumbnail").forEach((button) => {
+    button.addEventListener("click", () => {
+      const image = document.querySelector<HTMLImageElement>("#main-product-image");
+      const placeholder = document.querySelector<HTMLElement>("#product-image-placeholder");
+      const source = button.dataset.gallerySrc;
+
+      if (!image || !source) return;
+
+      image.src = source;
+      image.alt = button.querySelector("img")?.alt || "Product image";
+      image.hidden = false;
+
+      if (placeholder) placeholder.hidden = true;
+
+      document.querySelectorAll(".product-thumbnail").forEach((thumbnail) => {
+        thumbnail.classList.remove("active");
+      });
+
+      button.classList.add("active");
+    });
+  });
+</script>
+
+<style>
+  .recommended-products {
+    width: min(100%, 1200px);
+    margin: 58px auto 0;
+    padding-top: 30px;
+    border-top: 1px solid var(--shop-border);
+  }
+
+  .recommended-products h2 {
+    margin: 10px 0 24px;
+    font-size: clamp(23px, 3vw, 32px);
+    line-height: 1.2;
+  }
+
+  .recommended-products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 24px;
+  }
+
+  .recommended-product-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--shop-border);
+    background: var(--shop-surface);
+  }
+
+  .recommended-product-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background: var(--shop-surface);
+  }
+
+  .recommended-product-card h3 {
+    margin: 14px 0 8px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .recommended-product-price {
+    margin: 0 0 14px;
+    font-weight: 700;
+  }
+
+  .recommended-product-variant {
+    width: 100%;
+    min-height: 42px;
+    margin-bottom: 12px;
+    padding: 8px;
+    border: 1px solid var(--shop-border);
+    background: var(--shop-surface);
+    color: var(--shop-cream);
+  }
+
+  .recommended-product-add {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    background: var(--shop-gold);
+    color: #171717;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .recommended-product-add:hover {
+    opacity: 0.88;
+  }
+
+  .recommended-product-feedback,
+  #recommended-products-message {
+    min-height: 18px;
+    color: var(--shop-muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 640px) {
+    .recommended-products {
+      margin-top: 38px;
+      padding-top: 24px;
+    }
+
+    .recommended-products-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .recommended-product-card {
+      padding: 9px;
+    }
+
+    .recommended-product-card h3 {
+      font-size: 14px;
+    }
+  }
+
+
+<style>
+  .product-page {
+    width: min(100% - 36px, 1180px);
+    margin: 0 auto;
+    padding: 26px 0 50px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: var(--shop-muted);
+    font-size: 13px;
+  }
+
+  .back-link:hover {
+    color: var(--shop-gold);
+  }
+
+  .product-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .product-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .product-thumbnails {
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .product-thumbnail {
+    width: 82px;
+    aspect-ratio: 1;
+    padding: 4px;
+    border: 1px solid var(--shop-border);
+    background: var(--shop-surface);
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+
+  .product-thumbnail:hover,
+  .product-thumbnail.active {
+    border-color: var(--shop-gold);
+  }
+
+  .product-thumbnail img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .product-image {
+    width: 100%;
+    aspect-ratio: 1 / 1.1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+  }
+
+  .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-image img[hidden] {
+    display: none;
+  }
+
+  #product-image-placeholder {
+    padding: 24px;
+    color: var(--shop-muted);
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .eyebrow {
+    color: var(--shop-gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  .product-details h1 {
+    margin: 16px 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(36px, 8vw, 54px);
+    line-height: 1.05;
+  }
+
+  .price {
+    color: var(--shop-gold);
+    font-size: 23px;
+    font-weight: 700;
+  }
+
+  .description {
+    margin: 22px 0 28px;
+    color: var(--shop-muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .option-group label {
+    color: var(--shop-cream);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .option-group select,
+  .option-group input {
+    width: 100%;
+    min-height: 49px;
+    padding: 0 14px;
+    border: 1px solid var(--shop-border);
+    border-radius: 0;
+    background: var(--shop-surface);
+    color: var(--shop-cream);
+    font-size: 14px;
+  }
+
+  #add-to-cart {
+    width: 100%;
+    min-height: 54px;
+    border: 0;
+    background: var(--shop-gold);
+    color: #111;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+  }
+
+  #add-to-cart:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  #product-message {
+    min-height: 22px;
+    margin-top: 14px;
+    color: var(--shop-gold);
+    font-size: 13px;
+  }
+
+  .product-note {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--shop-border);
+  }
+
+  .product-note p {
+    margin: 5px 0;
+    color: var(--shop-muted);
+    font-size: 12px;
+  }
+
+  @media (min-width: 768px) {
+    .product-page {
+      padding-top: 45px;
+      padding-bottom: 70px;
+    }
+
+    .product-layout {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: start;
+      gap: 65px;
+    }
+
+    .product-details {
+      padding-top: 25px;
+    }
+
+.product-image {
+      aspect-ratio: 1 / 1.15;
+    }
+  }
+
+  .product-story,
+  .product-faq {
+    width: min(100%, 850px);
+    margin: 58px auto 0;
+    padding-top: 30px;
+    border-top: 1px solid var(--shop-border);
+  }
+
+  .section-eyebrow {
+    color: var(--shop-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .product-story h2,
+  .product-faq h2 {
+    margin: 10px 0 18px;
+    font-size: clamp(23px, 3vw, 32px);
+    line-height: 1.2;
+  }
+
+  .product-story > p:not(.section-eyebrow) {
+    max-width: 720px;
+    color: var(--shop-muted);
+    font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .product-story .product-story-signoff {
+    font-weight: 700;
+  }
+
+  .product-faq {
+    margin-top: 44px;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--shop-border);
+  }
+
+  .faq-item summary {
+    padding: 19px 4px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .faq-item summary::marker {
+    color: var(--shop-muted);
+  }
+
+  .faq-item p {
+    max-width: 720px;
+    margin: 0;
+    padding: 0 4px 20px;
+    color: var(--shop-muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 640px) {
+    .product-story,
+    .product-faq {
+      margin-top: 38px;
+      padding-top: 24px;
+    }
+
+    .product-story > p:not(.section-eyebrow) {
+      font-size: 14px;
+    }
+
+    .faq-item summary {
+      padding: 16px 2px;
+    }
+  }
+</style>

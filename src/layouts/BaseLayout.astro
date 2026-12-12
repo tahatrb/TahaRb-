@@ -18,6 +18,32 @@ const {
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K675RQT5"></script>
+
+  <script>
+    const w = window as Window & {
+      dataLayer?: Record<string, unknown>[];
+    };
+
+    w.dataLayer = w.dataLayer || [];
+
+    w.dataLayer.push({
+      "gtm.start": new Date().getTime(),
+      event: "gtm.js",
+    });
+
+    const firstScript = document.getElementsByTagName("script")[0];
+    const gtmScript = document.createElement("script");
+
+    gtmScript.async = true;
+    gtmScript.src =
+      "https://www.googletagmanager.com/gtm.js?id=GTM-K675RQT5";
+
+    firstScript?.parentNode?.insertBefore(
+      gtmScript,
+      firstScript
+    );
+  </script>
 
   <meta charset="UTF-8" />
 
@@ -63,7 +89,7 @@ const {
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
     rel="stylesheet"
   />
-
+<slot name="head" />
 </head>
 
 <body>

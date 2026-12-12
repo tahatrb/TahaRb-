@@ -1,27 +1,61 @@
+
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { getCollection, render } from "astro:content";
+import { env } from "cloudflare:workers";
+import { createSupabaseServerClient } from "../../lib/supabase-server";
 
-export async function getStaticPaths() {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
+export const prerender = false;
 
-  return posts.map((post) => ({
-    params: {
-      slug: post.id,
-    },
-    props: {
-      post,
-    },
-  }));
+const runtimeEnv = env as unknown as {
+  PUBLIC_SUPABASE_URL?: string;
+  PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
+};
+
+const supabaseUrl =
+  runtimeEnv.PUBLIC_SUPABASE_URL ||
+  import.meta.env.PUBLIC_SUPABASE_URL;
+
+const supabaseKey =
+  runtimeEnv.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error("Supabase configuration is missing.");
 }
 
-const { post } = Astro.props;
-const { Content } = await render(post);
+const supabase = createSupabaseServerClient(
+  supabaseUrl,
+  supabaseKey,
+  Astro.cookies,
+  Astro.request
+);
+
+const { slug } = Astro.params;
+
+const { data: post, error } = await supabase
+  .from("articles")
+  .select("*")
+  .eq("slug", slug)
+  .eq("status", "published")
+  .maybeSingle();
+
+if (error) {
+  console.error("Failed to load article:", error);
+  throw new Error("Unable to load article.");
+}
+
+if (!post) {
+  return new Response("Article not found", { status: 404 });
+}
+
+const pageTitle = `${post.title} | TahaRb`;
+const pageDescription = post.excerpt || "";
+const articleDate = new Date(post.created_at).toLocaleDateString();
 ---
 
 <BaseLayout
-  title={`${post.data.title} | TahaRb`}
-  description={post.data.description}
+  title={pageTitle}
+  description={pageDescription}
 >
   <main class="article-page">
 
@@ -30,27 +64,27 @@ const { Content } = await render(post);
       <header class="article-header">
 
         <p class="category">
-          {post.data.category}
+          {post.category || "Uncategorized"}
         </p>
 
-        <h1>{post.data.title}</h1>
+        <h1>{post.title}</h1>
 
         <p class="description">
-          {post.data.description}
+          {post.excerpt}
         </p>
 
         <div class="meta">
-          <span>By {post.data.author}</span>
+          <span>By Taha RB</span>
           <span>•</span>
-          <span>
-            {post.data.pubDate.toLocaleDateString()}
-          </span>
+          <span>{articleDate}</span>
         </div>
 
       </header>
 
       <div class="article-content">
-        <Content />
+        {post.content?.split(/\n{2,}/).map((paragraph: string) => (
+          <p>{paragraph}</p>
+        ))}
       </div>
 
     </article>
@@ -84,10 +118,14 @@ const { Content } = await render(post);
 
 .article-header h1 {
   font-family: "Cormorant Garamond", serif;
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  line-height: 0.95;
+  font-size: clamp(1.25rem, 3vw, 2.2rem);
+  line-height: 1.2;
   margin: 0 auto 25px;
-  max-width: 850px;
+  max-width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .description {
@@ -112,52 +150,12 @@ const { Content } = await render(post);
   margin: 0 auto;
 }
 
-.article-content :global(h2) {
-  font-family: "Cormorant Garamond", serif;
-  font-size: 2.3rem;
-  margin-top: 60px;
-  margin-bottom: 20px;
-}
-
-.article-content :global(h3) {
-  font-family: "Cormorant Garamond", serif;
-  font-size: 1.8rem;
-  margin-top: 45px;
-  margin-bottom: 15px;
-}
-
-.article-content :global(p) {
+.article-content p {
   margin-bottom: 25px;
 }
 
-.article-content :global(ul),
-.article-content :global(ol) {
-  margin: 25px 0;
-  padding-left: 30px;
-}
-
-.article-content :global(li) {
-  margin-bottom: 10px;
-}
-
-.article-content :global(a) {
+.article-content a {
   text-decoration: underline;
-}
-
-.article-content :global(blockquote) {
-  border-left: 3px solid currentColor;
-  padding-left: 25px;
-  margin: 40px 0;
-  font-family: "Cormorant Garamond", serif;
-  font-size: 1.5rem;
-  font-style: italic;
-}
-
-.article-content :global(img) {
-  max-width: 100%;
-  height: auto;
-  border-radius: 16px;
-  margin: 35px 0;
 }
 
 @media (max-width: 700px) {

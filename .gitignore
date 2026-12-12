@@ -16,9 +16,36 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.env.development
+
+# Additional local environment files
+.env.local
+.env.*.local
 
 # macOS-specific files
 .DS_Store
 
 # jetbrains setting folder
 .idea/
+# Local environment secrets
+.dev.vars
+.dev.vars.*
+
+# Cloudflare local development
+.wrangler/
+
+# Local test scripts and logs
+test-email.mjs
+astro-errors.txt
+# Local backup configuration
+astro.config.backup.mjs
+
+# Local editor settings
+.vscode/
+
+# Backup files
+*.bak
+local-diagnostics/
+src/components/shop/CartDrawer.astro
+src/pages/products-backup.astro
+apply-paypal-live-mode.mjs

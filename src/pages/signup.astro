@@ -1,0 +1,631 @@
+
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Create Your Account | TahaRb';
+const description = 'Join TahaRb and start learning, building, and growing.';
+---
+
+<BaseLayout title={title} description={description}>
+  <main class="signup-page">
+    <div class="signup-shell">
+      <section class="brand-panel">
+        <a class="logo" href="/">Taha<span>Rb</span><i>.</i></a>
+
+        <div class="brand-message">
+          <p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+          <h1>Build a life<br />of <em>your own.</em></h1>
+          <p class="brand-description">
+            Discover useful tools, explore new ideas, and develop the
+            skills to turn your ambitions into action.
+          </p>
+          <div class="brand-note">
+            <span>✳</span>
+            <p>Learn intentionally. Build consistently. Grow independently.</p>
+          </div>
+        </div>
+
+        <p class="brand-footer">Ideas for people who keep moving forward.</p>
+        <div class="decoration decoration-one"></div>
+        <div class="decoration decoration-two"></div>
+      </section>
+
+      <section class="form-panel">
+        <div class="top-bar">
+          <a class="mobile-logo" href="/">Taha<span>Rb</span><i>.</i></a>
+          <p>Already a member? <a href="/login">Log in</a></p>
+        </div>
+
+        <div class="form-content">
+          <p class="eyebrow">GET STARTED</p>
+          <h2>Create your account</h2>
+          <p class="intro">Your next chapter starts with one small step.</p>
+
+          <form id="signup-form">
+            <div class="field">
+              <label for="fullName">Full name</label>
+              <input
+                id="fullName"
+                name="fullName"
+                type="text"
+                placeholder="Your full name"
+                autocomplete="name"
+                minlength="2"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="email">Email address</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="At least 8 characters"
+                autocomplete="new-password"
+                minlength="8"
+                required
+              />
+              <small>Use at least 8 characters.</small>
+            </div>
+
+            <div class="captcha">
+              <div
+                class="cf-turnstile"
+                data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY}
+                data-theme="light"
+              ></div>
+            </div>
+
+            <label class="terms">
+              <input name="terms" type="checkbox" required />
+              <span>
+                I agree to the <a href="/terms">Terms of Use</a> and
+                <a href="/privacy">Privacy Policy</a>.
+              </span>
+            </label>
+
+            <button id="submit-button" type="submit">
+              Create account <span aria-hidden="true">↗</span>
+            </button>
+
+            <p id="form-message" role="status" aria-live="polite"></p>
+          </form>
+
+          <p class="security-note">
+            <span aria-hidden="true">◇</span>
+            Protected by Cloudflare Turnstile.
+          </p>
+        </div>
+
+        <p class="legal-note">
+          By creating an account, you agree to our website policies.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script is:inline
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+    async
+    defer
+  ></script>
+
+  <script>
+    import { createClient } from '@supabase/supabase-js';
+
+    declare global {
+      interface Window {
+        turnstile?: {
+          reset: () => void;
+        };
+      }
+    }
+
+    const supabaseUrl = import.meta.env.PUBLIC_SUPABASE_URL;
+    const supabaseKey = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+    const form = document.querySelector<HTMLFormElement>('#signup-form');
+    const message = document.querySelector<HTMLElement>('#form-message');
+    const button = document.querySelector<HTMLButtonElement>('#submit-button');
+
+    if (!supabaseUrl || !supabaseKey) {
+      if (message) {
+        message.textContent =
+          'Configuration is incomplete. Please try again later.';
+        message.classList.add('visible');
+      }
+    } else {
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      form?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (!form.checkValidity()) {
+          form.reportValidity();
+          return;
+        }
+
+        const data = new FormData(form);
+        const fullName = String(data.get('fullName') || '').trim();
+        const email = String(data.get('email') || '').trim();
+        const password = String(data.get('password') || '');
+
+        const captchaToken = String(
+          data.get('cf-turnstile-response') || ''
+        );
+
+        if (!captchaToken) {
+          if (message) {
+            message.textContent =
+              'Please complete the security check before continuing.';
+            message.classList.add('visible');
+          }
+          return;
+        }
+
+        if (button) {
+          button.disabled = true;
+          button.textContent = 'Creating account...';
+        }
+
+        if (message) {
+          message.textContent = '';
+          message.classList.remove('visible');
+        }
+
+        try {
+          const { data: result, error } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              captchaToken,
+              data: {
+                full_name: fullName
+              },
+              emailRedirectTo: `${window.location.origin}/signup`
+            }
+          });
+
+          if (error) throw error;
+
+          if (message) {
+            message.textContent = result.session
+              ? 'Your account has been created successfully.'
+              : 'Registration received! Check your email for a confirmation link.';
+            message.classList.add('visible');
+          }
+
+          form.reset();
+        } catch (error) {
+          if (message) {
+            message.textContent =
+              error instanceof Error
+                ? error.message
+                : 'Registration failed. Please try again.';
+            message.classList.add('visible');
+          }
+        } finally {
+          if (button) {
+            button.disabled = false;
+            button.innerHTML =
+              'Create account <span aria-hidden="true">↗</span>';
+          }
+
+          window.turnstile?.reset();
+        }
+      });
+    }
+  </script>
+
+  <style>
+    :global(html) {
+      background: #f7f2eb;
+    }
+
+    :global(body) {
+      margin: 0;
+      background: #f7f2eb;
+      color: #33271f;
+    }
+
+    .signup-page {
+      min-height: 100vh;
+      padding: 32px;
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .signup-shell {
+      width: min(1120px, 100%);
+      min-height: 690px;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      overflow: hidden;
+      border: 1px solid #e5d8c8;
+      border-radius: 24px;
+      background: #fffdf9;
+      box-shadow: 0 24px 80px rgb(67 46 29 / 9%);
+    }
+
+    .brand-panel {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 42px;
+      background: #493629;
+      color: #fdf8f0;
+    }
+
+    .logo,
+    .mobile-logo {
+      position: relative;
+      z-index: 1;
+      width: fit-content;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .logo span,
+    .mobile-logo span {
+      color: #d7b58b;
+    }
+
+    .logo i,
+    .mobile-logo i {
+      color: #c99b68;
+      font-style: normal;
+    }
+
+    .brand-message {
+      position: relative;
+      z-index: 1;
+      max-width: 410px;
+      margin: 56px 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: #a47a4f;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .brand-panel .eyebrow {
+      color: #d9b68c;
+    }
+
+    .brand-message h1 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(42px, 4.5vw, 62px);
+      font-weight: 400;
+      letter-spacing: -2px;
+      line-height: 1.08;
+    }
+
+    .brand-message h1 em {
+      color: #d9b68c;
+    }
+
+    .brand-description {
+      max-width: 350px;
+      margin-top: 24px;
+      color: #e0d3c6;
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .brand-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-top: 42px;
+      padding-top: 22px;
+      border-top: 1px solid rgb(255 255 255 / 17%);
+    }
+
+    .brand-note span {
+      color: #d9b68c;
+      font-size: 23px;
+    }
+
+    .brand-note p {
+      margin: 2px 0 0;
+      color: #f0e4d7;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .brand-footer {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: #cbb8a6;
+      font-size: 11px;
+    }
+
+    .decoration {
+      position: absolute;
+      z-index: -1;
+      width: 300px;
+      height: 300px;
+      border: 1px solid rgb(217 182 140 / 15%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .decoration-one {
+      right: -145px;
+      top: 90px;
+    }
+
+    .decoration-two {
+      right: -85px;
+      top: 150px;
+      width: 240px;
+      height: 240px;
+    }
+
+    .form-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 38px clamp(28px, 5vw, 64px) 28px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .top-bar p {
+      color: #81756a;
+    }
+
+    .top-bar a:not(.mobile-logo),
+    .terms a {
+      color: #795336;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .top-bar a:hover,
+    .terms a:hover {
+      text-decoration: underline;
+    }
+
+    .mobile-logo {
+      display: none;
+      color: #493629;
+    }
+
+    .form-content {
+      width: 100%;
+      max-width: 390px;
+      margin: 42px auto;
+    }
+
+    .form-content h2 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(29px, 3vw, 36px);
+      font-weight: 400;
+      letter-spacing: -1px;
+    }
+
+    .intro {
+      margin: 12px 0 30px;
+      color: #81756a;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 9px;
+      color: #493629;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 49px;
+      box-sizing: border-box;
+      padding: 0 14px;
+      border: 1px solid #e3d8ca;
+      border-radius: 9px;
+      outline: none;
+      background: #fffefa;
+      color: #33271f;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    .field input:focus {
+      border-color: #98724e;
+      box-shadow: 0 0 0 3px rgb(152 114 78 / 13%);
+    }
+
+    .field input::placeholder {
+      color: #b4a99d;
+    }
+
+    .field small {
+      display: block;
+      margin-top: 7px;
+      color: #93877b;
+      font-size: 11px;
+    }
+
+    .captcha {
+      margin: 8px 0 22px;
+      overflow-x: auto;
+    }
+
+    .terms {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 5px 0 23px;
+      color: #74695e;
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    .terms input {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      margin: 3px 0 0;
+      accent-color: #795336;
+    }
+
+    #submit-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 51px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: #493629;
+      color: #fffaf4;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #submit-button:hover:not(:disabled) {
+      background: #624832;
+    }
+
+    #submit-button:disabled {
+      cursor: wait;
+      opacity: 0.7;
+    }
+
+    #form-message {
+      display: none;
+      margin: 15px 0 0;
+      padding: 12px;
+      border: 1px solid #e4d1b7;
+      border-radius: 8px;
+      background: #f8efe2;
+      color: #67482d;
+      font-size: 12px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    #form-message.visible {
+      display: block;
+    }
+
+    .security-note {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-top: 25px;
+      color: #95877a;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .legal-note {
+      max-width: 380px;
+      margin: 0 auto;
+      color: #a09589;
+      font-size: 10px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .signup-page {
+        padding: 18px;
+      }
+
+      .signup-shell {
+        max-width: 540px;
+        min-height: auto;
+        grid-template-columns: 1fr;
+        border-radius: 18px;
+      }
+
+      .brand-panel {
+        display: none;
+      }
+
+      .form-panel {
+        padding: 25px clamp(22px, 6vw, 42px);
+      }
+
+      .top-bar {
+        justify-content: space-between;
+      }
+
+      .mobile-logo {
+        display: inline-block;
+        font-size: 25px;
+      }
+
+      .form-content {
+        margin: 42px auto;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .signup-page {
+        padding: 10px;
+      }
+
+      .form-panel {
+        padding: 20px 18px;
+      }
+
+      .top-bar {
+        gap: 8px;
+        font-size: 11px;
+      }
+
+      .form-content {
+        margin: 35px auto;
+      }
+    }
+  </style>
+</BaseLayout>

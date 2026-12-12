@@ -1,0 +1,164 @@
+
+---
+const orderID = Astro.url.searchParams.get("token") ?? "";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Confirmation | TahaRb</title>
+  </head>
+
+  <body>
+    <main>
+      <div
+        id="payment-data"
+        data-order-id={orderID}
+      ></div>
+
+      <p id="eyebrow">PAYMENT CONFIRMATION</p>
+
+      <h1 id="payment-title">Confirming your payment...</h1>
+
+      <p id="payment-message">
+        Please wait while we verify your payment with PayPal.
+      </p>
+
+      <p id="loading-icon">Processing...</p>
+      <p id="success-icon" class="hidden">✓</p>
+      <p id="error-icon" class="hidden">!</p>
+
+      <section id="amount-box" class="hidden">
+        <p>Amount paid</p>
+        <h2 id="payment-amount"></h2>
+      </section>
+
+      <section id="details" class="hidden">
+        <p>Status: <span id="payment-status"></span></p>
+        <p>Transaction ID: <span id="transaction-id"></span></p>
+      </section>
+    </main>
+
+    <script>
+      interface CaptureResult {
+        status?: string;
+        error?: string;
+        amount?: string;
+        currency?: string;
+        captureID?: string;
+      }
+
+      const paymentData = document.querySelector("#payment-data");
+      const title = document.querySelector("#payment-title");
+      const message = document.querySelector("#payment-message");
+      const eyebrow = document.querySelector("#eyebrow");
+
+      const loadingIcon = document.querySelector("#loading-icon");
+      const successIcon = document.querySelector("#success-icon");
+      const errorIcon = document.querySelector("#error-icon");
+
+      const amountBox = document.querySelector("#amount-box");
+      const amountElement = document.querySelector("#payment-amount");
+      const details = document.querySelector("#details");
+      const paymentStatus = document.querySelector("#payment-status");
+      const transactionID = document.querySelector("#transaction-id");
+
+      function showError(errorMessage: string) {
+        title!.textContent = "Payment confirmation pending";
+        message!.textContent = errorMessage;
+        eyebrow!.textContent = "PAYMENT NOT YET VERIFIED";
+
+        loadingIcon!.classList.add("hidden");
+        successIcon!.classList.add("hidden");
+        errorIcon!.classList.remove("hidden");
+
+        amountBox!.classList.add("hidden");
+        details!.classList.add("hidden");
+      }
+
+      async function capturePayment() {
+        const orderID = paymentData?.getAttribute("data-order-id");
+
+        if (!orderID) {
+          showError("No PayPal order ID was provided.");
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/capture-order", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ orderID }),
+          });
+
+          const result =
+            (await response.json()) as CaptureResult;
+
+          if (!response.ok || result.status !== "COMPLETED") {
+            throw new Error(
+              result.error || "PayPal could not confirm your payment."
+            );
+          }
+
+          title!.textContent = "Payment Successful!";
+          message!.textContent =
+            "Your payment has been verified by PayPal. Thank you for choosing TahaRb!";
+          eyebrow!.textContent = "PAYMENT SUCCESSFULLY CONFIRMED";
+
+          loadingIcon!.classList.add("hidden");
+          errorIcon!.classList.add("hidden");
+          successIcon!.classList.remove("hidden");
+
+          amountElement!.textContent =
+            `${result.amount ?? "10.00"} ${result.currency ?? "USD"}`;
+
+          transactionID!.textContent =
+            result.captureID ?? "Confirmed";
+
+          paymentStatus!.textContent = "Completed";
+
+          amountBox!.classList.remove("hidden");
+          details!.classList.remove("hidden");
+
+        } catch (error) {
+          showError(
+            error instanceof Error
+              ? error.message
+              : "We could not verify your payment."
+          );
+        }
+      }
+
+      capturePayment();
+    </script>
+
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        color: #171717;
+      }
+
+      main {
+        width: min(90%, 480px);
+        padding: 36px;
+        border-radius: 16px;
+        background: white;
+        text-align: center;
+        box-sizing: border-box;
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </body>
+</html>

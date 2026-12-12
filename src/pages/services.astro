@@ -1,0 +1,592 @@
+
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const services = [
+  {
+    number: "01",
+    name: "Website Transformation",
+    subtitle: "Websites that turn visitors into customers.",
+    price: "$1,500",
+    description:
+      "Build a professional digital presence designed around your business goals and customer experience.",
+    featured: true,
+    features: [
+      "Custom business website design or redesign",
+      "Responsive mobile and desktop experience",
+      "Conversion-focused landing pages",
+      "Contact forms and booking integration",
+      "Basic technical SEO setup",
+      "Performance and usability optimization",
+    ],
+    button: "Build My Website",
+    href: "/contact?service=website"
+  },
+  {
+    number: "02",
+    name: "SEO Growth",
+    subtitle: "Get discovered by the right people.",
+    price: "$750",
+    description:
+      "Improve your website's search engine foundations and create a roadmap for sustainable organic visibility.",
+    featured: false,
+    features: [
+      "Technical SEO audit",
+      "On-page SEO optimization",
+      "Keyword research",
+      "Metadata and heading improvements",
+      "Internal linking recommendations",
+      "SEO implementation roadmap",
+    ],
+    button: "Grow My Visibility",
+    href: "/contact?service=seo"
+  },
+  {
+    number: "03",
+    name: "Digital Business Presence",
+    subtitle: "Make your business accessible online.",
+    price: "$250",
+    description:
+      "Give your customers a simple, modern way to discover your products and services from their phones.",
+    featured: false,
+    features: [
+      "Digital restaurant menu or business catalog",
+      "Custom QR code",
+      "WhatsApp integration",
+      "Mobile-friendly design",
+      "Product and service presentation",
+      "Online sharing and access",
+    ],
+    button: "Get My Digital Presence",
+    href: "/contact?service=digital-presence"
+  }
+];
+---
+
+<BaseLayout
+  title="Services & Pricing | TahaRb"
+  description="Explore TahaRb digital services: professional website development, SEO growth and digital business solutions."
+>
+  <main class="services-page">
+
+    <!-- HERO -->
+    <section class="hero">
+      <span class="eyebrow">TAHARB DIGITAL SOLUTIONS</span>
+
+      <h1>
+        Build Your Digital Presence.
+        <span>Grow Your Business.</span>
+      </h1>
+
+      <p class="hero-description">
+        We help businesses establish a stronger online presence through
+        modern websites, search engine optimization and practical digital
+        solutions.
+      </p>
+
+      <a href="#packages" class="primary-btn">
+        Explore Our Services <span>↘</span>
+      </a>
+
+      <div class="hero-note">
+        <span class="status-dot"></span>
+        Practical digital solutions. Clear pricing. Focused execution.
+      </div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="packages" id="packages">
+      <div class="section-heading">
+        <span class="eyebrow">WHAT WE OFFER</span>
+        <h2>Solutions built around your goals.</h2>
+        <p>Choose the service that matches your business needs.</p>
+      </div>
+
+      <div class="service-grid">
+        {services.map((service) => (
+          <article
+            class:list={["service-card", { featured: service.featured }]}
+          >
+            {service.featured && (
+              <span class="popular-label">FEATURED SERVICE</span>
+            )}
+
+            <div class="card-top">
+              <span class="service-number">{service.number}</span>
+              <span class="service-icon">
+                {service.number === "01" ? "↗" :
+                 service.number === "02" ? "⌕" : "◈"}
+              </span>
+            </div>
+
+            <h3>{service.name}</h3>
+            <p class="subtitle">{service.subtitle}</p>
+            <p class="description">{service.description}</p>
+
+            <div class="price">
+              <strong>{service.price}</strong>
+              <span> / project</span>
+            </div>
+
+            <div class="card-divider"></div>
+
+            <p class="includes">WHAT'S INCLUDED</p>
+
+            <ul>
+              {service.features.map((feature) => (
+                <li>
+                  <span class="check">✓</span>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+
+            <a href={service.href} class="service-btn">
+              {service.button} <span>→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="process">
+      <div class="section-heading">
+        <span class="eyebrow">HOW WE WORK</span>
+        <h2>From idea to execution.</h2>
+        <p>A straightforward process designed to keep your project moving.</p>
+      </div>
+
+      <div class="process-grid">
+        <div class="process-item">
+          <span>01</span>
+          <h3>Discover</h3>
+          <p>We understand your business, objectives and requirements.</p>
+        </div>
+        <div class="process-item">
+          <span>02</span>
+          <h3>Plan</h3>
+          <p>We define the scope, deliverables, timeline and investment.</p>
+        </div>
+        <div class="process-item">
+          <span>03</span>
+          <h3>Build</h3>
+          <p>We execute the project and share progress for your review.</p>
+        </div>
+        <div class="process-item">
+          <span>04</span>
+          <h3>Launch</h3>
+          <p>We complete quality checks and deliver the agreed solution.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq">
+      <div class="section-heading">
+        <span class="eyebrow">COMMON QUESTIONS</span>
+        <h2>Before we get started.</h2>
+      </div>
+
+      <details>
+        <summary>How do I get started?</summary>
+        <p>Choose a service and contact us through the inquiry form. We'll discuss your requirements and prepare a project proposal.</p>
+      </details>
+
+      <details>
+        <summary>Are these one-time prices?</summary>
+        <p>Yes. The displayed prices are project-based starting offers for the defined packages. Any additional requirements will be quoted separately.</p>
+      </details>
+
+      <details>
+        <summary>How long does a project take?</summary>
+        <p>Timelines depend on the service, project scope and how quickly the required materials and feedback are provided. Your proposal will include an estimated schedule.</p>
+      </details>
+
+      <details>
+        <summary>Can I request a customized solution?</summary>
+        <p>Yes. If your business requires something beyond these packages, contact us for a customized proposal.</p>
+      </details>
+
+      <details>
+        <summary>Do you guarantee SEO rankings or sales?</summary>
+        <p>No. We focus on implementing sound technical and strategic improvements. Search rankings and business results depend on multiple factors outside our direct control.</p>
+      </details>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+      <span class="eyebrow">YOUR NEXT STEP STARTS HERE</span>
+      <h2>Ready to build something better?</h2>
+      <p>Tell us about your business and let's find the right digital solution.</p>
+      <a href="/contact" class="primary-btn">
+        Discuss Your Project <span>→</span>
+      </a>
+    </section>
+
+  </main>
+</BaseLayout>
+
+<style>
+  :global(body) {
+    background: #f7f4ee;
+    color: #28241f;
+  }
+
+  .services-page {
+    --ink: #28241f;
+    --muted: #77716a;
+    --gold: #a17b55;
+    --line: #e7dfd4;
+    padding-bottom: 80px;
+  }
+
+  .hero {
+    max-width: 1000px;
+    margin: auto;
+    padding: 105px 24px 95px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+  }
+
+  .hero h1 {
+    max-width: 850px;
+    margin: 25px auto 20px;
+    font-size: clamp(40px, 7vw, 76px);
+    line-height: 1.08;
+    letter-spacing: -3px;
+    font-weight: 750;
+  }
+
+  .hero h1 span {
+    display: block;
+    color: var(--gold);
+  }
+
+  .hero-description {
+    max-width: 620px;
+    margin: 0 auto 30px;
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 16px;
+  }
+
+  .primary-btn, .service-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    background: var(--ink);
+    color: white;
+    padding: 16px 25px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 650;
+    transition: .2s ease;
+  }
+
+  .primary-btn:hover, .service-btn:hover {
+    background: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  .hero-note {
+    margin-top: 27px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    background: #57966a;
+    border-radius: 50%;
+    margin-right: 7px;
+  }
+
+  .packages, .process, .faq {
+    max-width: 1180px;
+    margin: auto;
+    padding: 65px 24px;
+  }
+
+  .section-heading {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(29px, 4vw, 43px);
+    letter-spacing: -1.5px;
+    margin: 15px 0 10px;
+  }
+
+  .section-heading p {
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 30px 25px;
+    transition: transform .25s, box-shadow .25s;
+  }
+
+  .service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px #30231e12;
+  }
+
+  .service-card.featured {
+    border: 1.5px solid var(--gold);
+  }
+
+  .popular-label {
+    position: absolute;
+    top: -12px;
+    left: 24px;
+    padding: 6px 12px;
+    background: var(--gold);
+    color: white;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border-radius: 3px;
+  }
+
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .service-number {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 800;
+  }
+
+  .service-icon {
+    font-size: 27px;
+    color: var(--gold);
+  }
+
+  .service-card h3 {
+    font-size: 22px;
+    letter-spacing: -.6px;
+    margin: 0 0 8px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--gold);
+    font-weight: 650;
+    line-height: 1.5;
+  }
+
+  .description {
+    min-height: 85px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin-top: 12px;
+  }
+
+  .price {
+    margin-top: 20px;
+  }
+
+  .price strong {
+    font-size: 42px;
+    letter-spacing: -2px;
+  }
+
+  .price span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .card-divider {
+    height: 1px;
+    background: var(--line);
+    margin: 22px 0;
+  }
+
+  .includes {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+  }
+
+  .service-card ul {
+    padding: 0;
+    list-style: none;
+    margin: 15px 0 28px;
+    flex: 1;
+  }
+
+  .service-card li {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 13px 0;
+    color: #57514b;
+  }
+
+  .check {
+    color: #64876a;
+    font-weight: 800;
+  }
+
+  .service-btn {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    font-size: 12px;
+    gap: 10px;
+  }
+
+  .process {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+  }
+
+  .process-item {
+    padding: 15px 0;
+  }
+
+  .process-item > span {
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .process-item h3 {
+    margin: 14px 0 8px;
+    font-size: 18px;
+  }
+
+  .process-item p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .faq {
+    max-width: 850px;
+  }
+
+  .faq details {
+    border-bottom: 1px solid var(--line);
+    padding: 22px 0;
+  }
+
+  .faq summary {
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .faq details p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 15px 0 0;
+  }
+
+  .final-cta {
+    margin: 40px 24px 0;
+    padding: 75px 25px;
+    text-align: center;
+    background: #30231e;
+    color: white;
+    border-radius: 12px;
+  }
+
+  .final-cta h2 {
+    font-size: clamp(30px, 5vw, 48px);
+    letter-spacing: -1.5px;
+    margin: 18px 0 12px;
+  }
+
+  .final-cta p {
+    color: #d0c7bc;
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+
+  @media(max-width: 850px) {
+    .service-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .service-card:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media(max-width: 600px) {
+    .hero {
+      padding: 75px 20px;
+    }
+
+    .hero h1 {
+      letter-spacing: -1.8px;
+    }
+
+    .packages, .process, .faq {
+      padding: 50px 18px;
+    }
+
+    .service-grid {
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+
+    .service-card:last-child {
+      grid-column: auto;
+    }
+
+    .description {
+      min-height: auto;
+    }
+
+    .process-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .final-cta {
+      margin: 20px 15px 0;
+      padding: 55px 20px;
+    }
+  }
+</style>

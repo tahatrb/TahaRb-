@@ -2,8 +2,29 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "taharb",
+"workers_dev": false,
+"preview_urls": false,
+  "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-10-11",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "cache": {
+    "enabled": true
+  },
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "SUPABASE_URL": "https://gvanahofuvrvvqevooph.supabase.co"
+  },
+  "secrets": {
+    "required": [
+      "PRINTFUL_API_TOKEN",
+      "FULFILLMENT_INTERNAL_SECRET",
+      "RESEND_API_KEY",
+      "SUPABASE_SECRET_KEY"
+    ]
   }
 }

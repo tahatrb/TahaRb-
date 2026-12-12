@@ -1,0 +1,120 @@
+
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'My Dashboard | TahaRb';
+---
+
+<BaseLayout title={title} description="Your personal TahaRb dashboard.">
+  <main class="dashboard">
+    <section class="card">
+      <p class="eyebrow">YOUR SPACE</p>
+      <h1>Welcome to your <em>dashboard.</em></h1>
+      <p id="status">Checking your session...</p>
+      <p id="email"></p>
+      <button id="logout" type="button" hidden>Log out</button>
+    </section>
+  </main>
+
+  <script>
+    import { createClient } from '@supabase/supabase-js';
+
+    const url = import.meta.env.PUBLIC_SUPABASE_URL;
+    const key = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+    const status = document.querySelector<HTMLElement>('#status');
+    const email = document.querySelector<HTMLElement>('#email');
+    const logout = document.querySelector<HTMLButtonElement>('#logout');
+
+    if (url && key) {
+      const supabase = createClient(url, key);
+
+      const { data } = await supabase.auth.getSession();
+
+      if (!data.session) {
+        window.location.replace('/login');
+      } else {
+        if (status) status.textContent = 'You are signed in.';
+        if (email) email.textContent = data.session.user.email || '';
+        if (logout) logout.hidden = false;
+      }
+
+      logout?.addEventListener('click', async () => {
+        if (logout) {
+          logout.disabled = true;
+          logout.textContent = 'Logging out...';
+        }
+
+        const { error } = await supabase.auth.signOut();
+
+        if (error) {
+          if (status) status.textContent = error.message;
+          if (logout) {
+            logout.disabled = false;
+            logout.textContent = 'Log out';
+          }
+          return;
+        }
+
+        window.location.replace('/login');
+      });
+    } else if (status) {
+      status.textContent = 'Configuration is incomplete.';
+    }
+  </script>
+
+  <style>
+    :global(html), :global(body) {
+      margin: 0;
+      background: #f7f2eb;
+      color: #33271f;
+    }
+
+    .dashboard {
+      min-height: 70vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .card {
+      width: min(700px, 100%);
+      box-sizing: border-box;
+      padding: clamp(28px, 6vw, 56px);
+      border: 1px solid #e5d8c8;
+      border-radius: 20px;
+      background: #fffdf9;
+    }
+
+    .eyebrow {
+      color: #98724e;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font: 400 clamp(30px, 5vw, 44px)/1.2 Georgia, serif;
+    }
+
+    h1 em { color: #98724e; }
+
+    #status, #email {
+      color: #81756a;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 14px 22px;
+      border: 0;
+      border-radius: 9px;
+      background: #493629;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</BaseLayout>

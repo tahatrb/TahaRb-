@@ -1,568 +1,456 @@
+
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const featuredResources = [
+  {
+    name: "ChatGPT",
+    category: "AI",
+    description: "Explore AI assistance for research, writing, coding and learning.",
+    url: "https://chatgpt.com/"
+  },
+  {
+    name: "Notion",
+    category: "Workspace",
+    description: "Organize notes, projects, documentation and ideas.",
+    url: "https://www.notion.com/"
+  },
+  {
+    name: "Canva",
+    category: "Design",
+    description: "Create graphics, presentations and marketing materials.",
+    url: "https://www.canva.com/"
+  },
+  {
+    name: "Visual Studio Code",
+    category: "Development",
+    description: "A source-code editor for building websites and applications.",
+    url: "https://code.visualstudio.com/"
+  },
+  {
+    name: "Cloudflare",
+    category: "Hosting",
+    description: "Explore web infrastructure, DNS, security and performance tools.",
+    url: "https://www.cloudflare.com/"
+  },
+  {
+    name: "GitHub",
+    category: "Development",
+    description: "Host code, explore open-source projects and collaborate.",
+    url: "https://github.com/"
+  }
+];
+
+const categories = [
+  {
+    slug: "books",
+    icon: "📚",
+    title: "Books",
+    description: "Discover books on personal growth, psychology, business and creativity."
+  },
+  {
+    slug: "ai-tools",
+    icon: "🤖",
+    title: "AI Tools",
+    description: "Explore AI tools for research, writing, coding and learning."
+  },
+  {
+    slug: "productivity",
+    icon: "⚡",
+    title: "Productivity",
+    description: "Find tools for planning, focus, organization and better workflows."
+  },
+  {
+    slug: "business",
+    icon: "💼",
+    title: "Business",
+    description: "Explore resources for entrepreneurs, freelancers and online creators."
+  },
+  {
+    slug: "design",
+    icon: "🎨",
+    title: "Design",
+    description: "Discover creative tools for graphics, branding and digital design."
+  },
+  {
+    slug: "development",
+    icon: "💻",
+    title: "Development",
+    description: "Find coding documentation and tools for building websites."
+  }
+];
 ---
 
 <BaseLayout
   title="Resources | TahaRb"
-  description="A curated collection of books, AI tools, software and websites to help you learn, build and grow."
+  description="Explore useful books, AI tools, productivity apps, business platforms, design software and web development resources."
 >
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Curated Collection</p>
 
-<section class="hero">
+        <h1>Resources</h1>
 
-  <div class="container">
+        <p class="subtitle">
+          A growing collection of books, AI tools, software and
+          websites to help you learn, build and grow.
+        </p>
 
-    <p class="eyebrow">Curated Collection</p>
+        <div class="stats">
+          <div class="stat">
+            <h3>6</h3>
+            <p>Categories</p>
+          </div>
 
-    <h1>Resources</h1>
+          <div class="stat">
+            <h3>Free &amp; Paid</h3>
+            <p>Resources</p>
+          </div>
 
-    <p class="subtitle">
-      A growing collection of the books, AI tools, software,
-      websites and resources I genuinely recommend to help you
-      learn, build and grow.
-    </p>
-
-    <div class="stats">
-
-      <div class="stat">
-        <h3>100+</h3>
-        <p>Resources</p>
+          <div class="stat">
+            <h3>Useful</h3>
+            <p>Learning Materials</p>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <div class="stat">
-        <h3>Free & Paid</h3>
-        <p>Recommendations</p>
+    <section class="categories">
+      <div class="container">
+        <h2>Browse by Category</h2>
+
+        <p class="section-text">
+          Choose a category to explore resources, tools and learning platforms.
+        </p>
+
+        <div class="grid">
+          {categories.map((category) => (
+            <a
+              href={`/resources/${category.slug}`}
+              class="card"
+              aria-label={`Explore ${category.title} resources`}
+            >
+              <h3>{category.icon} {category.title}</h3>
+              <p>{category.description}</p>
+              <span class="card-link">Explore resources ↗</span>
+            </a>
+          ))}
+        </div>
       </div>
+    </section>
 
-      <div class="stat">
-        <h3>Personally Curated</h3>
-        <p>No Sponsored Lists</p>
+    <section class="featured">
+      <div class="container">
+        <h2>Featured Resources</h2>
+
+        <p class="section-text">
+          Explore useful platforms for creating, learning and building online.
+        </p>
+
+        <div class="featured-grid">
+          {featuredResources.map((resource) => (
+            <article class="resource">
+              <span class="tag">{resource.category}</span>
+
+              <h3>{resource.name}</h3>
+
+              <p>{resource.description}</p>
+
+              <a
+                href={resource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Visit ${resource.name} official website (opens in a new tab)`}
+              >
+                Visit official website ↗
+              </a>
+            </article>
+          ))}
+        </div>
       </div>
+    </section>
 
-    </div>
-
-  </div>
-
-</section>
-
-<section class="categories">
-
-  <div class="container">
-
-    <h2>Browse by Category</h2>
-
-    <div class="grid">
-
-      <a href="#" class="card">
-
-        <h3>📚 Books</h3>
-
-        <p>
-          Timeless books that shaped my thinking,
-          improved my mindset and helped me grow.
-        </p>
-
-      </a>
-
-      <a href="#" class="card">
-
-        <h3>🤖 AI Tools</h3>
-
-        <p>
-          The AI tools I use for writing,
-          coding, brainstorming and productivity.
-        </p>
-
-      </a>
-
-      <a href="#" class="card">
-
-        <h3>⚡ Productivity</h3>
-
-        <p>
-          Apps and systems that help me stay
-          organized, focused and consistent.
-        </p>
-
-      </a>
-
-      <a href="#" class="card">
-
-        <h3>💼 Business</h3>
-
-        <p>
-          Resources for entrepreneurs,
-          freelancers and online creators.
-        </p>
-
-      </a>
-
-      <a href="#" class="card">
-
-        <h3>🎨 Design</h3>
-
-        <p>
-          Design software and creative
-          tools for building beautiful projects.
-        </p>
-
-      </a>
-
-      <a href="#" class="card">
-
-        <h3>💻 Development</h3>
-
-        <p>
-          Hosting, coding tools and
-          everything needed to build online.
-        </p>
-
-      </a>
-
-    </div>
-
-  </div>
-
-</section>
-
-<section class="featured">
-
-  <div class="container">
-
-    <h2>Featured Resources</h2>
-
-    <p class="section-text">
-      These are some of the tools I use regularly and recommend.
-    </p>
-
-    <div class="featured-grid">
-
-      <div class="resource">
-
-        <span class="tag">AI</span>
-
-        <h3>ChatGPT</h3>
-
-        <p>
-          My daily assistant for research,
-          writing, coding and learning.
-        </p>
-
-        <a href="#">Visit →</a>
-
+    <section class="quote">
+      <div class="container">
+        <blockquote>
+          "Invest in tools that save you time, and books that change how you think."
+        </blockquote>
       </div>
+    </section>
 
-      <div class="resource">
-
-        <span class="tag">Workspace</span>
-
-        <h3>Notion</h3>
-
-        <p>
-          Notes, planning,
-          projects and organization.
-        </p>
-
-        <a href="#">Visit →</a>
-
-      </div>
-
-      <div class="resource">
-
-        <span class="tag">Design</span>
-
-        <h3>Canva</h3>
+    <section class="cta">
+      <div class="container">
+        <h2>Know a Great Resource?</h2>
 
         <p>
-          Fast and beautiful graphics
-          for websites and social media.
+          Help improve this collection by suggesting a useful book,
+          software tool or learning platform.
         </p>
 
-        <a href="#">Visit →</a>
-
+        <a href="/contact" class="button">
+          Suggest a Resource
+        </a>
       </div>
-
-      <div class="resource">
-
-        <span class="tag">Development</span>
-
-        <h3>Visual Studio Code</h3>
-
-        <p>
-          My favorite code editor
-          for building websites.
-        </p>
-
-        <a href="#">Visit →</a>
-
-      </div>
-
-      <div class="resource">
-
-        <span class="tag">Hosting</span>
-
-        <h3>Cloudflare</h3>
-
-        <p>
-          Domains, DNS,
-          security and performance.
-        </p>
-
-        <a href="#">Visit →</a>
-
-      </div>
-
-      <div class="resource">
-
-        <span class="tag">Learning</span>
-
-        <h3>GitHub</h3>
-
-        <p>
-          Open-source projects,
-          collaboration and code hosting.
-        </p>
-
-        <a href="#">Visit →</a>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</section>
-
-<section class="quote">
-
-  <div class="container">
-
-    <blockquote>
-
-      "Invest in tools that save you time,
-      and books that change how you think."
-
-    </blockquote>
-
-  </div>
-
-</section>
-
-<section class="cta">
-
-  <div class="container">
-
-    <h2>Know a Great Resource?</h2>
-
-    <p>
-      I'm always looking for outstanding books,
-      software and tools to recommend.
-    </p>
-
-    <a href="/contact" class="button">
-      Suggest a Resource
-    </a>
-
-  </div>
-
-</section>
-
+    </section>
+  </main>
 </BaseLayout>
 
 <style>
-
-.hero{
-
-padding:120px 0 90px;
-text-align:center;
-
-}
-
-.eyebrow{
-
-text-transform:uppercase;
-letter-spacing:2px;
-font-size:.85rem;
-color:#777;
-margin-bottom:1rem;
-
-}
-
-h1{
-
-font-size:4rem;
-margin-bottom:1.5rem;
-
-}
-
-.subtitle{
-
-max-width:760px;
-margin:auto;
-color:#666;
-font-size:1.15rem;
-line-height:1.8;
-
-}
-
-.stats{
-
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:2rem;
-margin-top:5rem;
-
-}
-
-.stat{
-
-background:#fff;
-border:1px solid #ECE7E0;
-padding:2rem;
-border-radius:18px;
-
-}
-.stat h3{
-
-font-size:2rem;
-margin-bottom:.5rem;
-
-}
-
-.stat p{
-
-color:#666;
-
-}
-
-.categories{
-
-padding:40px 0 120px;
-
-}
-
-.categories h2,
-.featured h2,
-.cta h2{
-
-text-align:center;
-font-size:2.7rem;
-margin-bottom:1rem;
-
-}
-
-.grid{
-
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:2rem;
-
-}
-
-.card{
-
-background:#fff;
-border:1px solid #ECE7E0;
-border-radius:18px;
-padding:2rem;
-transition:.25s ease;
-
-}
-
-.card:hover{
-
-transform:translateY(-8px);
-border-color:#d8d0c7;
-
-}
-
-.card h3{
-
-margin-bottom:1rem;
-font-size:1.45rem;
-
-}
-
-.card p{
-
-color:#666;
-line-height:1.8;
-
-}
-
-.featured{
-
-padding:120px 0;
-
-}
-
-.section-text{
-
-text-align:center;
-max-width:700px;
-margin:0 auto 4rem;
-color:#666;
-
-}
-
-.featured-grid{
-
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:2rem;
-
-}
-
-.resource{
-
-background:#fff;
-border:1px solid #ECE7E0;
-border-radius:18px;
-padding:2rem;
-transition:.25s ease;
-
-}
-
-.resource:hover{
-
-transform:translateY(-8px);
-
-}
-
-.tag{
-
-display:inline-block;
-padding:.35rem .8rem;
-border-radius:50px;
-background:#F3EFEA;
-font-size:.8rem;
-margin-bottom:1.2rem;
-
-}
-
-.resource h3{
-
-margin-bottom:1rem;
-
-}
-
-.resource p{
-
-color:#666;
-line-height:1.8;
-margin-bottom:2rem;
-
-}
-
-.resource a{
-
-font-weight:600;
-
-}
-
-.quote{
-
-padding:120px 0;
-text-align:center;
-
-}
-
-blockquote{
-
-max-width:850px;
-margin:auto;
-font-size:2.2rem;
-line-height:1.6;
-font-family:"Cormorant Garamond",serif;
-
-}
-
-.cta{
-
-padding:120px 0;
-text-align:center;
-
-}
-
-.cta p{
-
-max-width:700px;
-margin:1.5rem auto 3rem;
-color:#666;
-line-height:1.8;
-
-}
-
-.button{
-
-display:inline-block;
-padding:16px 36px;
-background:#111;
-color:#fff;
-border-radius:999px;
-transition:.25s ease;
-
-}
-
-.button:hover{
-
-opacity:.88;
-
-}
-
-@media(max-width:900px){
-
-.grid{
-
-grid-template-columns:repeat(2,1fr);
-
-}
-
-.featured-grid{
-
-grid-template-columns:repeat(2,1fr);
-
-}
-
-}
-
-@media(max-width:768px){
-
-h1{
-
-font-size:2.8rem;
-
-}
-
-.stats{
-
-grid-template-columns:1fr;
-
-}
-
-.grid{
-
-grid-template-columns:1fr;
-
-}
-
-.featured-grid{
-
-grid-template-columns:1fr;
-
-}
-
-blockquote{
-
-font-size:1.7rem;
-
-}
-
-section{
-
-padding:80px 0;
-
-}
-
-}
-
+  .container {
+    width: min(1120px, 90%);
+    margin-inline: auto;
+  }
+
+  .hero {
+    padding: 120px 0 90px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.85rem;
+    color: #777;
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: clamp(2.8rem, 6vw, 4rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .subtitle {
+    max-width: 760px;
+    margin: auto;
+    color: #666;
+    font-size: 1.15rem;
+    line-height: 1.8;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: 5rem;
+  }
+
+  .stat {
+    background: #fff;
+    border: 1px solid #ece7e0;
+    padding: 2rem;
+    border-radius: 18px;
+  }
+
+  .stat h3 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat p {
+    color: #666;
+  }
+
+  .categories {
+    padding: 40px 0 100px;
+  }
+
+  .categories h2,
+  .featured h2,
+  .cta h2 {
+    text-align: center;
+    font-size: clamp(2rem, 4vw, 2.7rem);
+    margin-bottom: 1rem;
+  }
+
+  .section-text {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 4rem;
+    color: #666;
+    line-height: 1.8;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .card {
+    display: block;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+    border: 1px solid #ece7e0;
+    border-radius: 18px;
+    padding: 2rem;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-6px);
+    border-color: #c7ad8d;
+  }
+
+  .card h3 {
+    margin-bottom: 1rem;
+    font-size: 1.45rem;
+  }
+
+  .card p {
+    color: #666;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-link {
+    color: #765426;
+    font-weight: 600;
+  }
+
+  .featured {
+    padding: 100px 0;
+    background: #faf8f5;
+  }
+
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .resource {
+    background: #fff;
+    border: 1px solid #ece7e0;
+    border-radius: 18px;
+    padding: 2rem;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+
+  .resource:hover {
+    transform: translateY(-5px);
+    border-color: #d8d0c7;
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 0.35rem 0.8rem;
+    border-radius: 50px;
+    background: #f3efea;
+    font-size: 0.8rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .resource h3 {
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+  }
+
+  .resource p {
+    color: #666;
+    line-height: 1.8;
+    margin-bottom: 2rem;
+  }
+
+  .resource a {
+    color: #765426;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .resource a:hover {
+    text-decoration: underline;
+  }
+
+  .quote {
+    padding: 100px 0;
+    text-align: center;
+  }
+
+  blockquote {
+    max-width: 850px;
+    margin: auto;
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+    line-height: 1.6;
+    font-family: "Cormorant Garamond", Georgia, serif;
+  }
+
+  .cta {
+    padding: 100px 0;
+    text-align: center;
+    background: #faf8f5;
+  }
+
+  .cta p {
+    max-width: 700px;
+    margin: 1.5rem auto 3rem;
+    color: #666;
+    line-height: 1.8;
+  }
+
+  .button {
+    display: inline-block;
+    padding: 16px 36px;
+    background: #111;
+    color: #fff;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .button:hover {
+    opacity: 0.85;
+  }
+
+  .card:focus-visible,
+  .resource a:focus-visible,
+  .button:focus-visible {
+    outline: 3px solid #b38a45;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .grid,
+    .featured-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hero {
+      padding: 80px 0 60px;
+    }
+
+    .stats,
+    .grid,
+    .featured-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stats {
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+
+    .categories,
+    .featured,
+    .quote,
+    .cta {
+      padding: 70px 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .resource,
+    .button {
+      transition: none;
+    }
+
+    .card:hover,
+    .resource:hover {
+      transform: none;
+    }
+  }
 </style>

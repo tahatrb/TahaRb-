@@ -1,0 +1,1011 @@
+
+
+---
+
+const pageTitle = "Admin Login | TahaRb";
+
+---
+
+
+
+<!doctype html>
+
+<html lang="en">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>{pageTitle}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+
+      rel="stylesheet"
+
+    />
+
+  </head>
+
+
+
+  <body>
+
+    <main class="login-page">
+
+      <div class="ambient ambient-one"></div>
+
+      <div class="ambient ambient-two"></div>
+
+
+
+      <section class="login-card">
+
+        <a class="brand" href="/" aria-label="TahaRb homepage">
+
+          <span class="brand-mark">T.</span>
+
+          <span class="brand-name">Taha<span>Rb</span></span>
+
+        </a>
+
+
+
+        <div class="eyebrow">
+
+          <span class="status-dot"></span>
+
+          PRIVATE ADMINISTRATION
+
+        </div>
+
+
+
+        <h1>Welcome <em>back.</em></h1>
+
+        <p class="intro">
+
+          Sign in to access your workspace and manage your digital world.
+
+        </p>
+
+
+
+        <form id="login-form" method="post">
+
+          <div class="field">
+
+            <label for="email">Email address</label>
+
+            <input
+
+              id="email"
+
+              name="email"
+
+              type="email"
+
+              placeholder="you@example.com"
+
+              autocomplete="username"
+
+              required
+
+            />
+
+          </div>
+
+
+
+          <div class="field">
+
+            <div class="password-heading">
+
+              <label for="password">Password</label>
+
+            </div>
+
+
+
+            <div class="password-wrap">
+
+              <input
+
+                id="password"
+
+                name="password"
+
+                type="password"
+
+                placeholder="Enter your password"
+
+                autocomplete="current-password"
+
+                required
+
+              />
+
+              <button
+
+                type="button"
+
+                class="toggle-password"
+
+                id="toggle-password"
+
+                aria-label="Show password"
+
+              >
+
+                Show
+
+              </button>
+
+            </div>
+
+          </div>
+
+
+
+          <div class="captcha-container">
+
+
+
+            <div id="turnstile-widget"></div>
+
+
+
+          </div>
+
+
+
+
+          <div id="login-message" class="message" role="status" aria-live="polite"></div>
+
+
+
+          <button class="login-button" id="login-button" type="submit">
+
+            <span id="button-text">Sign in to dashboard</span>
+
+            <span class="button-arrow">↗</span>
+
+          </button>
+
+        </form>
+
+
+
+        <div class="security-note">
+
+          <span class="lock-icon">⌑</span>
+
+          <span>Protected workspace · Authorized access only</span>
+
+        </div>
+
+      </section>
+
+
+
+      <footer>
+
+        <span>© {new Date().getFullYear()} TahaRb</span>
+
+        <span>BUILDING IDEAS THAT MATTER.</span>
+
+      </footer>
+
+    </main>
+
+  </body>
+
+</html>
+
+
+
+<script>
+  import { createBrowserClient } from "@supabase/ssr";
+
+  type Turnstile = {
+    render: (
+      container: string,
+      options: {
+        sitekey: string;
+        callback: (token: string) => void;
+        "expired-callback"?: () => void;
+        "error-callback"?: () => void;
+      }
+    ) => string;
+    reset: (widgetId?: string) => void;
+  };
+
+  function getTurnstile(): Turnstile | undefined {
+  return (window as unknown as {
+    turnstile?: Turnstile;
+  }).turnstile;
+}
+
+  const supabase = createBrowserClient(
+    import.meta.env.PUBLIC_SUPABASE_URL,
+    import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+  const form = document.querySelector<HTMLFormElement>("#login-form");
+  const emailInput = document.querySelector<HTMLInputElement>("#email");
+  const passwordInput = document.querySelector<HTMLInputElement>("#password");
+  const message = document.querySelector<HTMLDivElement>("#login-message");
+  const loginButton = document.querySelector<HTMLButtonElement>("#login-button");
+  const buttonText = document.querySelector<HTMLSpanElement>("#button-text");
+  const togglePassword = document.querySelector<HTMLButtonElement>("#toggle-password");
+
+  let turnstileToken = "";
+  let turnstileWidgetId = "";
+
+  function showError(text: string) {
+    if (!message) return;
+    message.textContent = text;
+    message.className = "message error";
+  }
+
+  function resetCaptcha() {
+  turnstileToken = "";
+
+  const captcha = getTurnstile();
+
+  if (captcha && turnstileWidgetId) {
+    captcha.reset(turnstileWidgetId);
+  }
+}
+
+  togglePassword?.addEventListener("click", () => {
+    if (!passwordInput) return;
+
+    const showing = passwordInput.type === "text";
+    passwordInput.type = showing ? "password" : "text";
+    togglePassword.textContent = showing ? "Show" : "Hide";
+    togglePassword.setAttribute(
+      "aria-label",
+      showing ? "Show password" : "Hide password"
+    );
+  });
+
+  function initializeTurnstile() {
+  if (!siteKey) {
+    showError(
+      "Security verification is not configured. Check your Turnstile site key."
+    );
+    return;
+  }
+
+  const captcha = getTurnstile();
+
+  if (!captcha) {
+    showError("Cloudflare Turnstile could not initialize.");
+    return;
+  }
+
+  turnstileWidgetId = captcha.render("#turnstile-widget", {
+    sitekey: siteKey,
+
+    callback: (token: string) => {
+      turnstileToken = token;
+
+      if (message) {
+        message.textContent = "";
+        message.className = "message";
+      }
+    },
+
+    "expired-callback": () => {
+      turnstileToken = "";
+      showError("Security verification expired. Please verify again.");
+    },
+
+    "error-callback": () => {
+      turnstileToken = "";
+      showError("Security verification failed. Please try again.");
+    }
+  });
+}
+
+  function loadTurnstile() {
+    if (window.turnstile) {
+      initializeTurnstile();
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = initializeTurnstile;
+    script.onerror = () => {
+      showError("Could not load security verification. Please refresh the page.");
+    };
+    document.head.appendChild(script);
+  }
+
+  loadTurnstile();
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!emailInput || !passwordInput || !message || !loginButton || !buttonText) {
+      return;
+    }
+
+    message.textContent = "";
+    message.className = "message";
+
+    if (!turnstileToken) {
+      showError("Please complete the security verification first.");
+      return;
+    }
+
+    loginButton.disabled = true;
+    buttonText.textContent = "Signing in...";
+
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: emailInput.value.trim(),
+        password: passwordInput.value,
+        options: {
+          captchaToken: turnstileToken
+        }
+      });
+
+      if (error) {
+        showError(
+          error.message === "Invalid login credentials"
+            ? "Incorrect email or password. Please try again."
+            : error.message
+        );
+        resetCaptcha();
+        loginButton.disabled = false;
+        buttonText.textContent = "Sign in to dashboard";
+        return;
+      }
+
+      buttonText.textContent = "Access granted...";
+      window.location.assign("/admin");
+    } catch (error) {
+      showError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+      resetCaptcha();
+      loginButton.disabled = false;
+      buttonText.textContent = "Sign in to dashboard";
+    }
+  });
+</script>
+
+
+
+<style>
+
+  :global(\*) {
+
+    box-sizing: border-box;
+
+  }
+
+
+
+  :global(html) {
+
+    min-height: 100%;
+
+    background: #11100e;
+
+  }
+
+
+
+  :global(body) {
+
+    margin: 0;
+
+    min-height: 100vh;
+
+    font-family: "DM Sans", sans-serif;
+
+    color: #f5f0e8;
+
+  }
+
+
+
+  .login-page {
+
+    min-height: 100vh;
+
+    position: relative;
+
+    isolation: isolate;
+
+    overflow: hidden;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 48px 20px 90px;
+
+    background:
+
+      radial-gradient(ellipse at 50% 45%, #272118 0%, #171511 45%, #100f0d 100%);
+
+  }
+
+
+
+  .ambient {
+
+    position: absolute;
+
+    z-index: -1;
+
+    width: 420px;
+
+    height: 420px;
+
+    border-radius: 50%;
+
+    filter: blur(110px);
+
+    opacity: 0.13;
+
+    pointer-events: none;
+
+  }
+
+
+
+  .ambient-one {
+
+    background: #b68b45;
+
+    top: -180px;
+
+    left: -130px;
+
+  }
+
+
+
+  .ambient-two {
+
+    background: #82602f;
+
+    right: -180px;
+
+    bottom: -200px;
+
+  }
+
+
+
+  .login-card {
+
+    width: 100%;
+
+    max-width: 460px;
+
+    padding: 48px;
+
+    border: 1px solid rgba(202, 166, 105, 0.2);
+
+    border-radius: 18px;
+
+    background: rgba(27, 25, 21, 0.91);
+
+    box-shadow: 0 30px 100px rgba(0, 0, 0, 0.4);
+
+    backdrop-filter: blur(18px);
+
+  }
+
+
+
+  .brand {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 11px;
+
+    color: #f5f0e8;
+
+    text-decoration: none;
+
+    margin-bottom: 48px;
+
+  }
+
+
+
+  .brand-mark {
+
+    display: grid;
+
+    place-items: center;
+
+    width: 40px;
+
+    height: 40px;
+
+    border-radius: 11px;
+
+    background: #c5a16a;
+
+    color: #17130e;
+
+    font-family: "Playfair Display", serif;
+
+    font-size: 23px;
+
+    font-weight: 700;
+
+  }
+
+
+
+  .brand-name {
+
+    font-family: "Playfair Display", serif;
+
+    font-size: 23px;
+
+    font-weight: 700;
+
+    letter-spacing: -1px;
+
+  }
+
+
+
+  .brand-name span {
+
+    color: #c5a16a;
+
+  }
+
+
+
+  .eyebrow {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    color: #bda477;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    letter-spacing: 2px;
+
+    margin-bottom: 19px;
+
+  }
+
+
+
+  .status-dot {
+
+    width: 7px;
+
+    height: 7px;
+
+    border-radius: 50%;
+
+    background: #c5a16a;
+
+    box-shadow: 0 0 12px rgba(197, 161, 106, 0.6);
+
+  }
+
+
+
+  h1 {
+
+    margin: 0;
+
+    font-family: "Playfair Display", serif;
+
+    font-size: clamp(39px, 8vw, 49px);
+
+    font-weight: 500;
+
+    letter-spacing: -1.8px;
+
+  }
+
+
+
+  h1 em {
+
+    color: #c5a16a;
+
+    font-weight: 500;
+
+  }
+
+
+
+  .intro {
+
+    margin: 13px 0 35px;
+
+    color: #9e998f;
+
+    font-size: 13px;
+
+    line-height: 1.8;
+
+  }
+
+
+
+  .field {
+
+    margin-bottom: 22px;
+
+  }
+
+
+
+  label {
+
+    display: block;
+
+    margin-bottom: 10px;
+
+    color: #e4ded3;
+
+    font-size: 12px;
+
+    font-weight: 600;
+
+  }
+
+
+
+  input {
+
+    width: 100%;
+
+    height: 52px;
+
+    padding: 0 15px;
+
+    border: 1px solid #3b3831;
+
+    border-radius: 8px;
+
+    outline: none;
+
+    background: #151410;
+
+    color: #f5f0e8;
+
+    font: inherit;
+
+    font-size: 13px;
+
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+  }
+
+
+
+  input::placeholder {
+
+    color: #68645c;
+
+  }
+
+
+
+  input:focus {
+
+    border-color: #c5a16a;
+
+    box-shadow: 0 0 0 3px rgba(197, 161, 106, 0.1);
+
+  }
+
+
+
+  .password-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.password-wrap input {
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 65px;
+}
+
+
+
+  .password-wrap input {
+
+    padding-right: 65px;
+
+  }
+
+
+
+  .toggle-password {
+
+    position: absolute;
+
+    top: 50%;
+
+    right: 14px;
+
+    transform: translateY(-50%);
+
+    border: 0;
+
+    background: transparent;
+
+    color: #c5a16a;
+
+    font: inherit;
+
+    font-size: 11px;
+
+    cursor: pointer;
+
+  }
+
+
+
+  .captcha-container {
+
+
+
+    display: flex;
+
+
+
+    justify-content: center;
+
+
+
+    margin: 18px 0 12px;
+
+
+
+    min-height: 65px;
+
+
+
+  }
+
+
+
+
+  #turnstile-widget {
+
+
+
+    max-width: 100%;
+
+
+
+  }
+
+
+
+
+  .message {
+
+    display: none;
+
+    margin: 0 0 16px;
+
+    font-size: 12px;
+
+    line-height: 1.6;
+
+  }
+
+
+
+  .message.error {
+
+    display: block;
+
+    color: #f09b8e;
+
+  }
+
+
+
+  .login-button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 15px;
+
+    width: 100%;
+
+    min-height: 54px;
+
+    margin-top: 28px;
+
+    padding: 0 20px;
+
+    border: 0;
+
+    border-radius: 8px;
+
+    background: #c5a16a;
+
+    color: #17130e;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: background 0.2s, transform 0.2s;
+
+  }
+
+
+
+  .login-button:hover:not(:disabled) {
+
+    background: #d8b77e;
+
+    transform: translateY(-2px);
+
+  }
+
+
+
+  .login-button:disabled {
+
+    opacity: 0.65;
+
+    cursor: wait;
+
+  }
+
+
+
+  .button-arrow {
+
+    font-size: 18px;
+
+  }
+
+
+
+  .security-note {
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 9px;
+
+    margin-top: 31px;
+
+    color: #777168;
+
+    font-size: 10px;
+
+  }
+
+
+
+  .lock-icon {
+
+    color: #c5a16a;
+
+    font-size: 17px;
+
+  }
+
+
+
+  footer {
+
+    position: absolute;
+
+    bottom: 25px;
+
+    left: 25px;
+
+    right: 25px;
+
+    display: flex;
+
+    justify-content: space-between;
+
+    color: #716b61;
+
+    font-size: 9px;
+
+    letter-spacing: 1.2px;
+
+  }
+
+
+
+  @media (max-width: 520px) {
+
+    .login-card {
+
+      padding: 34px 25px;
+
+    }
+
+
+
+    .brand {
+
+      margin-bottom: 38px;
+
+    }
+
+
+
+    footer {
+
+      font-size: 8px;
+
+      letter-spacing: 0.5px;
+
+    }
+
+  }
+/* Keep email and password fields perfectly aligned */
+.field,
+.password-wrap {
+  width: 100%;
+  max-width: 100%;
+}
+
+#email,
+#password {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+</style>

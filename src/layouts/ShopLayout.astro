@@ -1,0 +1,139 @@
+
+---
+import ShopNavbar from "../components/ShopNavbar.astro";
+import ShopFooter from "../components/ShopFooter.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "TahaRb Store | Art Meets Streetwear",
+  description = "Discover art-inspired streetwear, premium clothing and unique designs at TahaRb.",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K675RQT5"></script>
+<script>
+  const dataLayer = ((window as any).dataLayer = (window as any).dataLayer || []);
+
+function gtag(...args: any[]) {
+  dataLayer.push(args);
+}
+
+gtag("js", new Date());
+</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111111" />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <slot name="head" />
+  </head>
+
+  <body>
+    <ShopNavbar />
+
+    <main>
+      <slot />
+    </main>
+
+    <ShopFooter />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: dark;
+    --shop-bg: #111111;
+    --shop-surface: #1a1a1a;
+    --shop-cream: #f4efe5;
+    --shop-muted: #aaa49a;
+    --shop-gold: #b99a5b;
+    --shop-border: rgba(244, 239, 229, 0.13);
+    --shop-container: 1280px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--shop-bg);
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--shop-bg);
+    color: var(--shop-cream);
+    font-family: "Inter", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    font-family: "Inter", sans-serif;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    color: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  main {
+    min-height: 60vh;
+  }
+
+  .shop-container {
+    width: min(100% - 36px, var(--shop-container));
+    margin-inline: auto;
+  }
+
+  @media (min-width: 768px) {
+    .shop-container {
+      width: min(100% - 80px, var(--shop-container));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>

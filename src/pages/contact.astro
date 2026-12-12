@@ -1,209 +1,543 @@
+
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
   title="Contact | TahaRb"
-  description="Get in touch with Taha."
+  description="Discuss your project with TahaRb. Get in touch about website development, SEO and digital business solutions."
 >
+  <main class="contact-page">
+    <section class="contact-hero">
+      <div class="container narrow">
+        <span class="eyebrow">LET'S CONNECT</span>
+        <h1>Let's start a <span>conversation.</span></h1>
+        <p class="lead">
+          Tell us about your business, your goals and what you'd like to
+          build. We'll review your inquiry and get back to you.
+        </p>
+      </div>
+    </section>
 
-<section class="contact-hero">
+    <section class="contact-content">
+      <div class="container contact-grid">
 
-  <div class="container narrow">
+        <div class="contact-info">
+          <span class="eyebrow">GET IN TOUCH</span>
+          <h2>Have a project in mind?</h2>
+          <p>
+            Whether you need a website, better search visibility or a
+            digital solution for your business, we'd be happy to hear from you.
+          </p>
 
-    <span class="eyebrow">
-      CONTACT
-    </span>
+          <div class="info-item">
+            <span class="info-label">EMAIL</span>
+            <a href="mailto:hello@taharb.com">hello@taharb.com</a>
+          </div>
 
-    <h1>
-      Let's start a conversation.
-    </h1>
+          <div class="info-item">
+            <span class="info-label">RESPONSE TIME</span>
+            <span>Usually within 1–2 business days</span>
+          </div>
 
-    <p class="lead">
-      Whether you have a question, feedback, a collaboration idea,
-      or simply want to say hello, I'd be happy to hear from you.
-    </p>
+          <div class="info-note">
+            <strong>How payments work</strong>
+            <p>
+              Projects begin with a 50% deposit. The remaining 50% is due
+              after completion and approval, before final handover.
+            </p>
+          </div>
+        </div>
 
+        <div class="contact-form-card">
+          <span class="eyebrow">PROJECT INQUIRY</span>
+          <h2>Tell us about your project.</h2>
+          <p class="form-intro">
+            Complete the form below and we'll be in touch.
+          </p>
+
+          <form id="contact-form">
+
+            <div class="form-row">
+              <div class="field">
+                <label for="name">Your name *</label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  placeholder="Your full name"
+                  required
+                  maxlength="100"
+                />
+              </div>
+              <div class="field">
+  <label for="phone-number">Phone number *</label>
+  <div class="phone-input-row">
+    <select id="phone-country" aria-label="Country calling code" required>
+      <option value="+212" selected>🇲🇦 +212</option>
+      <option value="+1">🇺🇸 +1</option>
+      <option value="+1">🇨🇦 +1</option>
+      <option value="+44">🇬🇧 +44</option>
+      <option value="+33">🇫🇷 +33</option>
+      <option value="+34">🇪🇸 +34</option>
+      <option value="+49">🇩🇪 +49</option>
+      <option value="+39">🇮🇹 +39</option>
+      <option value="+31">🇳🇱 +31</option>
+      <option value="+32">🇧🇪 +32</option>
+      <option value="+41">🇨🇭 +41</option>
+      <option value="+351">🇵🇹 +351</option>
+      <option value="+353">🇮🇪 +353</option>
+      <option value="+45">🇩🇰 +45</option>
+      <option value="+46">🇸🇪 +46</option>
+      <option value="+47">🇳🇴 +47</option>
+      <option value="+48">🇵🇱 +48</option>
+      <option value="+30">🇬🇷 +30</option>
+      <option value="+90">🇹🇷 +90</option>
+      <option value="+971">🇦🇪 +971</option>
+      <option value="+966">🇸🇦 +966</option>
+      <option value="+20">🇪🇬 +20</option>
+      <option value="+213">🇩🇿 +213</option>
+      <option value="+216">🇹🇳 +216</option>
+      <option value="+ ma">Other</option>
+    </select>
+
+    <input
+      type="tel"
+      id="phone-number"
+      name="phone-number"
+      placeholder="612345678"
+      inputmode="tel"
+      autocomplete="tel-national"
+      required
+      maxlength="20"
+    />
   </div>
+</div>
 
-</section>
+              <div class="field">
+                <label for="email">Email address *</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  required
+                  maxlength="254"
+                />
+              </div>
+            </div>
 
-<section class="contact-content">
+            <div class="field">
+              <label for="business">Business name</label>
+              <input
+                type="text"
+                id="business"
+                name="business"
+                placeholder="Your business or company"
+                maxlength="150"
+              />
+            </div>
 
-  <div class="container contact-grid">
+            <div class="field">
+              <label for="package">Which service are you interested in? *</label>
+              <select id="package" name="package" required>
+                <option value="">Select a package</option>
 
-    <div class="contact-card">
+                <optgroup label="Website Transformation">
+                  <option value="website-basic">Website Basic - $250</option>
+                  <option value="website-standard">Website Standard - $600</option>
+                  <option value="website-premium">Website Premium - $1,500</option>
+                </optgroup>
 
-      <h2>Email</h2>
+                <optgroup label="SEO Growth">
+                  <option value="seo-basic">SEO Basic - $150</option>
+                  <option value="seo-standard">SEO Standard - $350</option>
+                  <option value="seo-premium">SEO Premium - $750</option>
+                </optgroup>
 
-      <p>
-        The easiest way to reach me is by email.
-        I do my best to reply as soon as possible.
-      </p>
+                <optgroup label="Digital Business Presence">
+                  <option value="digital-basic">Digital Basic - $75</option>
+                  <option value="digital-standard">Digital Standard - $150</option>
+                  <option value="digital-premium">Digital Premium - $250</option>
+                </optgroup>
+              </select>
+            </div>
 
-      <a href="mailto:hello@taharb.com">
-        hello@taharb.com
-      </a>
+            <div class="field">
+              <label for="website">Current website (optional)</label>
+              <input
+                type="url"
+                id="website"
+                name="website"
+                placeholder="https://example.com"
+                maxlength="500"
+              />
+            </div>
 
-    </div>
+            <div class="field">
+              <label for="project">Tell us about your project *</label>
+              <textarea
+                id="project"
+                name="project"
+                rows="5"
+                placeholder="What are you looking to achieve? Tell us a little about your project..."
+                required
+                maxlength="5000"
+              ></textarea>
+            </div>
 
-    <div class="contact-card">
+            <button type="submit" id="submit-button">
+              <span id="button-text">Send Inquiry</span>
+              <span aria-hidden="true">→</span>
+            </button>
 
-      <h2>Connect</h2>
+            <p id="form-status" role="status" aria-live="polite"></p>
 
-      <p>
-        Follow my journey, articles and future projects
-        through my social platforms.
-      </p>
+            <p class="form-disclaimer">
+              By submitting this form, you agree to be contacted about
+              your inquiry.
+            </p>
+          </form>
+        </div>
 
-      <ul>
-
-        <li><a href="#">Facebook</a></li>
-
-        <li><a href="#">LinkedIn</a></li>
-
-        <li><a href="#">GitHub</a></li>
-
-      </ul>
-
-    </div>
-
-  </div>
-
-</section>
-
+      </div>
+    </section>
+  </main>
 </BaseLayout>
 
+<script>
+  const form = document.querySelector<HTMLFormElement>("#contact-form");
+  const submitButton = document.querySelector<HTMLButtonElement>("#submit-button");
+  const buttonText = document.querySelector<HTMLSpanElement>("#button-text");
+  const status = document.querySelector<HTMLParagraphElement>("#form-status");
+  const packageSelect = document.getElementById("package") as HTMLSelectElement | null;
+
+  // Select a relevant package when visitors arrive from the Services page.
+  const params = new URLSearchParams(window.location.search);
+  const service = params.get("service");
+
+  const defaultPackages: Record<string, string> = {
+    website: "website-basic",
+    seo: "seo-basic",
+    "digital-presence": "digital-basic",
+  };
+
+  if (
+  service &&
+  Object.prototype.hasOwnProperty.call(defaultPackages, service) &&
+  packageSelect
+) {
+  packageSelect.value = defaultPackages[service as keyof typeof defaultPackages];
+}
+
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    if (!submitButton || !buttonText || !status) return;
+
+    submitButton.disabled = true;
+    buttonText.textContent = "Sending...";
+    status.textContent = "";
+    status.className = "";
+
+    const formData = new FormData(form);
+
+    const payload = {
+      name: String(formData.get("name") || "").trim(),
+      email: String(formData.get("email") || "").trim(),
+      business: String(formData.get("business") || "").trim(),
+      package: String(formData.get("package") || ""),
+      website: String(formData.get("website") || "").trim(),
+      project: String(formData.get("project") || "").trim(),
+    };
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const result: {
+  message?: string;
+  error?: string;
+} = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.message || result.error || "Unable to send your inquiry. Please try again.");
+      }
+
+      status.textContent =
+        "Your inquiry has been sent successfully! We'll be in touch soon.";
+      status.className = "success";
+
+      form.reset();
+
+    } catch (error) {
+      status.textContent =
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again or email hello@taharb.com.";
+
+      status.className = "error";
+
+    } finally {
+      submitButton.disabled = false;
+      buttonText.textContent = "Send Inquiry";
+    }
+  });
+</script>
+
 <style>
-
-.contact-hero{
-
-    padding-top:120px;
-
-}
-
-.narrow{
-
-    max-width:760px;
-
-}
-
-.eyebrow{
-
-    letter-spacing:3px;
-
-    font-size:.85rem;
-
-    color:var(--text-light);
-
-}
-
-h1{
-
-    font-size:clamp(3rem,7vw,5rem);
-
-    margin:20px 0 30px;
-
-}
-
-.lead{
-
-    font-size:1.2rem;
-
-    line-height:2;
-
-    color:var(--text-light);
-
-}
-
-.contact-content{
-
-    padding:90px 0 120px;
-
-}
-
-.contact-grid{
-
-    display:grid;
-
-    grid-template-columns:repeat(2,1fr);
-
-    gap:35px;
-
-}
-
-.contact-card{
-
-    background:white;
-
-    border:1px solid var(--border);
-
-    border-radius:18px;
-
-    padding:40px;
-
-}
-
-.contact-card h2{
-
-    margin-bottom:18px;
-
-}
-
-.contact-card p{
-
-    color:var(--text-light);
-
-    line-height:1.9;
-
-    margin-bottom:30px;
-
-}
-
-.contact-card a{
-
-    font-weight:600;
-
-    color:var(--text);
-
-}
-
-.contact-card ul{
-
-    list-style:none;
-
-    padding:0;
-
-}
-
-.contact-card li{
-
-    margin-bottom:14px;
-
-}
-
-.contact-card li a{
-
-    color:var(--text-light);
-
-    transition:.25s;
-
-}
-
-.contact-card li a:hover{
-
-    color:var(--text);
-
-}
-
-@media(max-width:768px){
-
-.contact-grid{
-
-grid-template-columns:1fr;
-
-}
-
-}
-
+  .contact-page {
+    --ink: #28241f;
+    --muted: #77716a;
+    --gold: #a17b55;
+    --line: #e7dfd4;
+  }
+
+  .contact-hero {
+    padding: 110px 24px 65px;
+  }
+
+  .narrow {
+    max-width: 850px;
+  }
+
+  .eyebrow {
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+  }
+
+  .contact-hero h1 {
+    font-size: clamp(42px, 7vw, 72px);
+    line-height: 1.1;
+    margin: 22px 0;
+    letter-spacing: -2px;
+  }
+
+  .contact-hero h1 span {
+    color: var(--gold);
+  }
+
+  .lead {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.9;
+  }
+
+  .contact-content {
+    padding: 40px 24px 110px;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 65px;
+    align-items: start;
+  }
+
+  .contact-info {
+    padding-top: 25px;
+  }
+
+  .contact-info h2,
+  .contact-form-card h2 {
+    font-size: 32px;
+    letter-spacing: -1px;
+    margin: 18px 0 15px;
+  }
+
+  .contact-info > p,
+  .form-intro {
+    color: var(--muted);
+    line-height: 1.8;
+    font-size: 14px;
+  }
+
+  .info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 25px 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .info-item a {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .info-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--gold);
+  }
+
+  .info-note {
+    margin-top: 35px;
+    background: #f0ebe3;
+    border-radius: 12px;
+    padding: 25px;
+    line-height: 1.8;
+  }
+
+  .info-note p {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .contact-form-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 38px;
+  }
+
+  .form-intro {
+    margin-bottom: 28px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .field {
+    margin-bottom: 21px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
+    color: var(--ink);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 15px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: #fdfcfb;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px #a17b5518;
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 130px;
+    line-height: 1.7;
+  }
+
+  #submit-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 17px 20px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--ink);
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+
+  #submit-button:hover:not(:disabled) {
+    background: var(--gold);
+    transform: translateY(-2px);
+  }
+
+  #submit-button:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+  }
+
+  #form-status {
+    display: none;
+    margin-top: 18px;
+    padding: 13px 15px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  #form-status.success,
+  #form-status.error {
+    display: block;
+  }
+
+  #form-status.success {
+    background: #edf6ee;
+    color: #276338;
+  }
+
+  #form-status.error {
+    background: #fff0ef;
+    color: #a33129;
+  }
+
+  .form-disclaimer {
+    margin-top: 18px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  @media (max-width: 800px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+  }
+
+  @media (max-width: 550px) {
+    .contact-hero {
+      padding: 75px 20px 45px;
+    }
+
+    .contact-content {
+      padding: 30px 16px 75px;
+    }
+
+    .contact-form-card {
+      padding: 24px 18px;
+    }
+
+    .form-row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
 </style>

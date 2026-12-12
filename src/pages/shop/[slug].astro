@@ -1,0 +1,459 @@
+
+---
+import ShopLayout from "../../layouts/ShopLayout.astro";
+export const prerender = false;
+
+const { slug } = Astro.params;
+---
+
+<ShopLayout
+  title="Product | TahaRb Store"
+  description="Discover this TahaRb product."
+>
+  <section class="product-page">
+    <a href="/shop" class="back-link">← Back to shop</a>
+
+    <div id="product-content" class="product-layout">
+      <div class="product-image">
+        <div id="product-image-placeholder">
+          Loading product...
+        </div>
+        <img id="main-product-image" alt="" hidden />
+      </div>
+
+      <div class="product-details">
+        <p class="eyebrow">TAHARB COLLECTION</p>
+        <h1 id="product-name">Loading...</h1>
+        <p id="product-price" class="price"></p>
+        <p id="product-description" class="description"></p>
+
+        <div class="option-group">
+          <label for="variant-select">Available option</label>
+          <select id="variant-select" disabled>
+            <option value="">Loading options...</option>
+          </select>
+        </div>
+
+        <div class="option-group">
+          <label for="quantity">Quantity</label>
+          <input
+            id="quantity"
+            type="number"
+            min="1"
+            max="10"
+            value="1"
+          />
+        </div>
+
+        <button id="add-to-cart" type="button" disabled>
+          ADD TO CART
+        </button>
+
+        <p id="product-message" role="status" aria-live="polite"></p>
+
+        <div class="product-note">
+          <p>Art meets individuality.</p>
+          <p>Discover your style with TahaRb.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</ShopLayout>
+
+<script>
+  interface ProductVariant {
+    id: string;
+    size: string | null;
+    color: string | null;
+    price: number;
+    is_active: boolean;
+  }
+
+  interface Product {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    price: number;
+    currency: string;
+    image_url: string | null;
+    product_variants: ProductVariant[];
+  }
+
+  interface ProductsResponse {
+    success: boolean;
+    products: Product[];
+  }
+
+  const slug = window.location.pathname
+    .split("/")
+    .filter(Boolean)
+    .pop();
+
+ 
+const nameElement = document.getElementById("product-name") as HTMLElement | null;
+const priceElement = document.getElementById("product-price") as HTMLElement | null;
+const descriptionElement = document.getElementById("product-description") as HTMLElement | null;
+
+const imageElement = document.getElementById("main-product-image") as HTMLImageElement | null;
+const placeholder = document.getElementById("product-image-placeholder") as HTMLElement | null;
+
+const variantSelect = document.getElementById("variant-select") as HTMLSelectElement | null;
+const quantityInput = document.getElementById("quantity") as HTMLInputElement | null;
+const addButton = document.getElementById("add-to-cart") as HTMLButtonElement | null;
+const messageElement = document.getElementById("product-message") as HTMLElement | null;
+
+
+  let currentProduct: Product | null = null;
+
+  function showMessage(message: string) {
+    if (messageElement) messageElement.textContent = message;
+  }
+
+  function formatPrice(amount: number, currency: string) {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+    }).format(amount);
+  }
+
+  async function loadProduct() {
+    try {
+      const response = await fetch("/api/products");
+
+      if (!response.ok) {
+        throw new Error("Could not retrieve products.");
+      }
+
+      const result = (await response.json()) as ProductsResponse;
+
+      if (!result.success || !Array.isArray(result.products)) {
+        throw new Error("Invalid product response.");
+      }
+
+      const product = result.products.find(
+        (item) => item.slug === slug
+      );
+
+      if (!product) {
+        throw new Error("Product not found.");
+      }
+
+      if (!product.product_variants?.length) {
+        throw new Error("This product currently has no available options.");
+      }
+
+      currentProduct = product;
+
+      if (nameElement) nameElement.textContent = product.name;
+
+      if (descriptionElement) {
+        descriptionElement.textContent =
+          product.description || "Discover this TahaRb creation.";
+      }
+
+      if (imageElement && placeholder && product.image_url) {
+        imageElement.src =
+  product.slug === "dachshund-field-notes-no-01-hoodie"
+    ? "/images/hoodie.png.png"
+    : product.image_url;
+        imageElement.alt = product.name;
+
+        imageElement.onload = () => {
+          imageElement.hidden = false;
+          placeholder.hidden = true;
+        };
+
+        imageElement.onerror = () => {
+          placeholder.textContent = "Product image unavailable";
+        };
+      } else if (placeholder) {
+        placeholder.textContent = "Product image coming soon";
+      }
+
+      if (variantSelect) {
+        variantSelect.innerHTML = "";
+
+        product.product_variants.forEach((variant) => {
+          const option = document.createElement("option");
+          option.value = variant.id;
+
+          const details = [
+            variant.size,
+            variant.color,
+          ].filter(Boolean).join(" / ");
+
+          option.textContent = details || "Standard option";
+          variantSelect.appendChild(option);
+        });
+
+        variantSelect.disabled = false;
+      }
+
+      updatePrice();
+      if (addButton) addButton.disabled = false;
+
+      document.title = `${product.name} | TahaRb Store`;
+    } catch (error) {
+      console.error("Product loading error:", error);
+
+      if (nameElement) nameElement.textContent = "Product unavailable";
+
+      if (placeholder) {
+        placeholder.textContent =
+          error instanceof Error
+            ? error.message
+            : "Unable to load this product.";
+      }
+
+      if (variantSelect) {
+        variantSelect.innerHTML =
+          '<option value="">No options available</option>';
+      }
+
+      showMessage("Please return to the shop and try again.");
+    }
+  }
+
+  function updatePrice() {
+    if (!currentProduct || !variantSelect || !priceElement) return;
+
+    const variant = currentProduct.product_variants.find(
+      (item) => item.id === variantSelect.value
+    );
+
+    if (!variant) return;
+
+    priceElement.textContent = formatPrice(
+      variant.price,
+      currentProduct.currency
+    );
+  }
+
+  variantSelect?.addEventListener("change", updatePrice);
+
+  addButton?.addEventListener("click", () => {
+    if (!currentProduct || !variantSelect || !quantityInput) return;
+
+    const variant = currentProduct.product_variants.find(
+      (item) => item.id === variantSelect.value
+    );
+
+    if (!variant) {
+      showMessage("Please select an available option.");
+      return;
+    }
+
+    const quantity = Number(quantityInput.value);
+
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
+      showMessage("Please select a quantity between 1 and 10.");
+      return;
+    }
+
+    try {
+      const cart = JSON.parse(
+        localStorage.getItem("taharb-cart") || "[]"
+      );
+
+      if (!Array.isArray(cart)) {
+        throw new Error("Invalid cart.");
+      }
+
+      const existingItem = cart.find(
+        (item: { variantId?: string }) =>
+          item.variantId === variant.id
+      );
+
+      if (existingItem) {
+        existingItem.quantity =
+          (Number(existingItem.quantity) || 0) + quantity;
+      } else {
+        cart.push({
+          productId: currentProduct.id,
+          variantId: variant.id,
+          name: currentProduct.name,
+          slug: currentProduct.slug,
+          size: variant.size,
+          color: variant.color,
+          price: variant.price,
+          currency: currentProduct.currency,
+          image: currentProduct.image_url,
+          quantity,
+        });
+      }
+
+      localStorage.setItem("taharb-cart", JSON.stringify(cart));
+
+      window.dispatchEvent(new Event("taharb:cart-updated"));
+
+      showMessage("Added to your cart successfully.");
+    } catch (error) {
+      console.error("Cart error:", error);
+      showMessage("Unable to update your cart. Please try again.");
+    }
+  });
+
+  loadProduct();
+</script>
+
+<style>
+  .product-page {
+    width: min(100% - 36px, 1180px);
+    margin: 0 auto;
+    padding: 26px 0 50px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 24px;
+    color: var(--shop-muted);
+    font-size: 13px;
+  }
+
+  .back-link:hover {
+    color: var(--shop-gold);
+  }
+
+  .product-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+
+  .product-image {
+    width: 100%;
+    aspect-ratio: 1 / 1.1;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--shop-surface);
+    border: 1px solid var(--shop-border);
+  }
+
+  .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-image img[hidden] {
+    display: none;
+  }
+
+  #product-image-placeholder {
+    padding: 24px;
+    color: var(--shop-muted);
+    text-align: center;
+    font-size: 13px;
+  }
+
+  .eyebrow {
+    color: var(--shop-gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  .product-details h1 {
+    margin: 16px 0;
+    font-family: "Cormorant Garamond", serif;
+    font-size: clamp(36px, 8vw, 54px);
+    line-height: 1.05;
+  }
+
+  .price {
+    color: var(--shop-gold);
+    font-size: 23px;
+    font-weight: 700;
+  }
+
+  .description {
+    margin: 22px 0 28px;
+    color: var(--shop-muted);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+
+  .option-group label {
+    color: var(--shop-cream);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .option-group select,
+  .option-group input {
+    width: 100%;
+    min-height: 49px;
+    padding: 0 14px;
+    border: 1px solid var(--shop-border);
+    border-radius: 0;
+    background: var(--shop-surface);
+    color: var(--shop-cream);
+    font-size: 14px;
+  }
+
+  #add-to-cart {
+    width: 100%;
+    min-height: 54px;
+    border: 0;
+    background: var(--shop-gold);
+    color: #111;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+  }
+
+  #add-to-cart:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  #product-message {
+    min-height: 22px;
+    margin-top: 14px;
+    color: var(--shop-gold);
+    font-size: 13px;
+  }
+
+  .product-note {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--shop-border);
+  }
+
+  .product-note p {
+    margin: 5px 0;
+    color: var(--shop-muted);
+    font-size: 12px;
+  }
+
+  @media (min-width: 768px) {
+    .product-page {
+      padding-top: 45px;
+      padding-bottom: 70px;
+    }
+
+    .product-layout {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: start;
+      gap: 65px;
+    }
+
+    .product-details {
+      padding-top: 25px;
+    }
+
+    .product-image {
+      aspect-ratio: 1 / 1.15;
+    }
+  }
+</style>

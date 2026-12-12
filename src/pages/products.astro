@@ -1,0 +1,514 @@
+---
+import ShopLayout from "../layouts/ShopLayout.astro";
+
+export const prerender = false;
+---
+
+<ShopLayout
+  title="All Products | TahaRb"
+  description="Explore the TahaRb collection. Discover pieces made for individuality."
+>
+>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/images/taharb-hero.webp.webp"
+    type="image/webp"
+    fetchpriority="high"
+  />
+  <main class="catalogue-page">
+    <section class="catalogue-hero">
+      <p class="catalogue-eyebrow">THE TAHARB COLLECTION</p>
+      <h1>Find your <span>style.</span></h1>
+      <p class="catalogue-intro">
+        Explore pieces designed for individuality, confidence, and self-expression.
+      </p>
+    </section>
+
+    <section class="catalogue-section" aria-labelledby="catalogue-heading">
+      <div class="catalogue-heading-row">
+        <div>
+          <p class="catalogue-eyebrow">CURATED FOR YOU</p>
+          <h2 id="catalogue-heading">All products</h2>
+        </div>
+        <p id="product-count" class="product-count" aria-live="polite">Loading collection...</p>
+      </div>
+
+      <div id="catalogue-status" class="catalogue-status" role="status" aria-live="polite">
+        <span class="loading-mark" aria-hidden="true"></span>
+        <p>Preparing the collection...</p>
+      </div>
+
+      <div id="product-grid" class="product-grid" hidden></div>
+
+      <div id="catalogue-empty" class="catalogue-message" hidden>
+        <h3>Nothing here just yet.</h3>
+        <p>Our collection is being prepared. Please check back soon.</p>
+        <a href="/shop" class="text-link">Return to the shop</a>
+      </div>
+
+      <div id="catalogue-error" class="catalogue-message" hidden>
+        <h3>We couldn't load the collection.</h3>
+        <p>Please check your connection and try again.</p>
+        <button id="retry-products" class="retry-button" type="button">Try again</button>
+      </div>
+    </section>
+  </main>
+</ShopLayout>
+
+<script>
+  interface ProductVariant {
+    id: string;
+    size: string | null;
+    color: string | null;
+    price: number;
+    is_active: boolean;
+  }
+
+  interface Product {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    product_type: string;
+    price: number;
+    currency: string;
+    status: string;
+    image_url: string | null;
+    product_variants: ProductVariant[];
+  }
+
+  interface ProductsResponse {
+    success: boolean;
+    count: number;
+    products: Product[];
+  }
+
+  const grid = document.querySelector<HTMLDivElement>("#product-grid");
+  const status = document.querySelector<HTMLDivElement>("#catalogue-status");
+  const empty = document.querySelector<HTMLDivElement>("#catalogue-empty");
+  const error = document.querySelector<HTMLDivElement>("#catalogue-error");
+  const count = document.querySelector<HTMLParagraphElement>("#product-count");
+  const retryButton = document.querySelector<HTMLButtonElement>("#retry-products");
+
+  function formatPrice(amount: number, currency: string): string {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: currency || "USD",
+    }).format(amount);
+  }
+
+  function makeElement<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className: string,
+    text?: string,
+  ): HTMLElementTagNameMap[K] {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function renderProducts(products: Product[]) {
+    if (!grid) return;
+    grid.replaceChildren();
+
+    for (const product of products) {
+      const card = makeElement("article", "product-card");
+      const link = makeElement("a", "product-card-link");
+      link.href = `/shop/${encodeURIComponent(product.slug)}`;
+      link.setAttribute("aria-label", `View ${product.name}`);
+
+      const media = makeElement("div", "product-card-media");
+
+      if (product.image_url) {
+        const image = document.createElement("img");
+        image.src = product.image_url;
+        image.alt = product.name;
+        image.loading = "lazy";
+        image.decoding = "async";
+        media.appendChild(image);
+      } else {
+        media.appendChild(makeElement("span", "image-fallback", "TAHARB"));
+      }
+
+      const details = makeElement("div", "product-card-details");
+      const type = makeElement(
+        "p",
+        "product-card-type",
+        (product.product_type || "collection").replaceAll("_", " "),
+      );
+      const name = makeElement("h3", "product-card-name", product.name);
+
+      const activeVariants = (product.product_variants || []).filter(
+        (variant) => variant.is_active && Number.isFinite(Number(variant.price)),
+      );
+      const prices = activeVariants.map((variant) => Number(variant.price));
+      const displayPrice = prices.length
+        ? Math.min(...prices)
+        : Number(product.price);
+
+      const price = makeElement(
+        "p",
+        "product-card-price",
+        `${prices.length ? "From " : ""}${formatPrice(displayPrice, product.currency || "USD")}`,
+      );
+
+      details.appendChild(type);
+      details.appendChild(name);
+      details.appendChild(price);
+      link.appendChild(media);
+      link.appendChild(details);
+      card.appendChild(link);
+      grid.appendChild(card);
+    }
+
+    grid.hidden = false;
+  }
+
+  async function loadProducts() {
+    if (!grid || !status || !empty || !error || !count) return;
+
+    grid.hidden = true;
+    empty.hidden = true;
+    error.hidden = true;
+    status.hidden = false;
+    status.replaceChildren(makeElement("span", "loading-mark"));
+    status.appendChild(makeElement("p", "", "Preparing the collection..."));
+    count.textContent = "Loading collection...";
+
+    try {
+      const response = await fetch("/api/products", {
+        headers: { Accept: "application/json" },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Products request failed: ${response.status}`);
+      }
+
+      const data = (await response.json()) as ProductsResponse;
+
+      if (!data.success || !Array.isArray(data.products)) {
+        throw new Error("The products response was not in the expected format.");
+      }
+
+      const products = data.products.filter(
+        (product) => product.status === "active" && product.slug && product.name,
+      );
+
+      status.hidden = true;
+      count.textContent = `${products.length} ${products.length === 1 ? "piece" : "pieces"}`;
+
+      if (products.length === 0) {
+        empty.hidden = false;
+        return;
+      }
+
+      renderProducts(products);
+    } catch (err) {
+      console.error("Unable to load TahaRb products:", err);
+      status.hidden = true;
+      count.textContent = "Collection unavailable";
+      error.hidden = false;
+    }
+  }
+
+  retryButton?.addEventListener("click", loadProducts);
+  loadProducts();
+</script>
+
+<style>
+  .catalogue-page {
+    width: min(100% - 40px, var(--shop-container, 1280px));
+    margin: 0 auto;
+    padding: 54px 0 88px;
+    color: var(--shop-cream, #f4efe5);
+  }
+
+  .catalogue-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 430px;
+    padding: 62px 20px 68px;
+    text-align: center;
+    border-bottom: 1px solid var(--shop-border, #34312b);
+    background-image:
+      linear-gradient(
+        90deg,
+        rgba(10, 10, 10, 0.62) 0%,
+        rgba(10, 10, 10, 0.48) 48%,
+        rgba(10, 10, 10, 0.62) 100%
+      ),
+      linear-gradient(rgba(10, 10, 10, 0.18), rgba(10, 10, 10, 0.28)),
+      url("/images/taharb-hero.webp.webp");
+    background-size: cover;
+    background-position: center 42%;
+    background-repeat: no-repeat;
+  }
+
+  .catalogue-eyebrow {
+    margin: 0 0 13px;
+    color: var(--shop-gold, #b99a5b);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
+
+  .catalogue-hero h1 {
+    margin: 0;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(48px, 7vw, 82px);
+    font-weight: 500;
+    line-height: 0.98;
+  }
+
+  .catalogue-hero h1 span {
+    color: var(--shop-gold, #b99a5b);
+    font-style: italic;
+  }
+
+  .catalogue-intro {
+    max-width: 490px;
+    margin: 20px auto 0;
+    color: var(--shop-muted, #aaa49a);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .catalogue-section {
+    padding-top: 48px;
+  }
+
+  .catalogue-heading-row {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+  }
+
+  .catalogue-heading-row .catalogue-eyebrow {
+    margin-bottom: 7px;
+  }
+
+  .catalogue-heading-row h2 {
+    margin: 0;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 500;
+  }
+
+  .product-count {
+    margin: 0 0 5px;
+    color: var(--shop-muted, #aaa49a);
+    font-size: 12px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 34px 22px;
+  }
+
+  .product-card {
+    min-width: 0;
+  }
+
+  .product-card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .product-card-media {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    background: #1b1a18;
+  }
+
+  .product-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 350ms ease;
+  }
+
+  .product-card-link:hover .product-card-media img {
+    transform: scale(1.045);
+  }
+
+  .image-fallback {
+    color: var(--shop-gold, #b99a5b);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 25px;
+    letter-spacing: 0.18em;
+  }
+
+  .product-card-details {
+    padding: 15px 2px 0;
+  }
+
+  .product-card-type {
+    margin: 0 0 7px;
+    color: var(--shop-gold, #b99a5b);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .product-card-name {
+    margin: 0;
+    color: var(--shop-cream, #f4efe5);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 23px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .product-card-price {
+    margin: 8px 0 0;
+    color: var(--shop-muted, #aaa49a);
+    font-size: 13px;
+  }
+
+  .catalogue-status,
+  .catalogue-message {
+    padding: 54px 20px;
+    text-align: center;
+    color: var(--shop-muted, #aaa49a);
+  }
+
+  .catalogue-status p,
+  .catalogue-message p {
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .loading-mark {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--shop-border, #34312b);
+    border-top-color: var(--shop-gold, #b99a5b);
+    border-radius: 50%;
+    animation: catalogue-spin 800ms linear infinite;
+  }
+
+  @keyframes catalogue-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .catalogue-message h3 {
+    margin: 0;
+    color: var(--shop-cream, #f4efe5);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 30px;
+    font-weight: 500;
+  }
+
+  .text-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--shop-gold, #b99a5b);
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .retry-button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    border: 1px solid var(--shop-gold, #b99a5b);
+    background: transparent;
+    color: var(--shop-cream, #f4efe5);
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 30px 16px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .catalogue-page {
+      width: min(100% - 28px, var(--shop-container, 1280px));
+      padding-top: 25px;
+      padding-bottom: 60px;
+    }
+
+    .catalogue-hero {
+      min-height: 370px;
+      padding: 46px 8px 42px;
+      background-position: center center;
+    }
+
+    .catalogue-intro {
+      max-width: 340px;
+      font-size: 13px;
+    }
+
+    .catalogue-section {
+      padding-top: 34px;
+    }
+
+    .catalogue-heading-row {
+      align-items: end;
+      margin-bottom: 19px;
+    }
+
+    .product-grid {
+      gap: 25px 11px;
+    }
+
+    .product-card-details {
+      padding-top: 11px;
+    }
+
+    .product-card-name {
+      font-size: 19px;
+    }
+
+    .product-card-price {
+      margin-top: 6px;
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .product-grid {
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+
+    .product-card-media {
+      aspect-ratio: 1 / 1.05;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .loading-mark {
+      animation: none;
+    }
+
+    .product-card-media img {
+      transition: none;
+    }
+  }
+</style>

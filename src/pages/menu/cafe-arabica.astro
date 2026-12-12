@@ -1,0 +1,74 @@
+---
+const categories = [
+  { id: "petit-dejeuner", label: "Petit-déjeuner", short: "Breakfast", icon: "☀" },
+  { id: "pates", label: "Pâtes", short: "Pasta", icon: "✦" },
+  { id: "plats", label: "Nos plats", short: "Main dishes", icon: "♨" },
+  { id: "couscous", label: "Couscous du vendredi", short: "Friday couscous", icon: "❋" },
+  { id: "jus", label: "Jus frais", short: "Fresh juice", icon: "◉" },
+  { id: "salades-sandwichs", label: "Salades & sandwichs", short: "Salads & sandwiches", icon: "❧" },
+  { id: "desserts", label: "Desserts", short: "Desserts", icon: "◇" },
+  { id: "boissons", label: "Boissons", short: "Drinks", icon: "♧" },
+];
+const items = [
+  { category: "petit-dejeuner", name: "PDJ Américain", description: "Petit-déjeuner américain", price: 59, image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=1000&q=90", featured: true },
+  { category: "petit-dejeuner", name: "PDJ Express", description: "Le petit-déjeuner rapide", price: 35, image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=85" },
+  { category: "petit-dejeuner", name: "PDJ Gourmand", description: "Petit-déjeuner gourmand", price: 55, image: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=900&q=85" },
+  { category: "petit-dejeuner", name: "PDJ Fassi", description: "Petit-déjeuner Fassi", price: 59, image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=85" },
+  { category: "petit-dejeuner", name: "PDJ Traditionnel", description: "Petit-déjeuner traditionnel", price: 40, image: "https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?auto=format&fit=crop&w=900&q=85" },
+  { category: "petit-dejeuner", name: "PDJ Avocado", description: "Petit-déjeuner à l’avocat", price: 65, image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=85" },
+  { category: "pates", name: "Penne Bolognaise", description: "Penne, viande hachée et sauce tomate", price: 70, image: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?auto=format&fit=crop&w=900&q=85" },
+  { category: "pates", name: "Pâtes au fromage", description: "Penne, poulet, sauce blanche et mozzarella", price: 60, image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=85" },
+  { category: "plats", name: "Brochette de poulet", description: "Poulet, légumes, riz et penne", price: 65, image: "https://images.unsplash.com/photo-1532634896-26909d0d4b6b?auto=format&fit=crop&w=900&q=85" },
+  { category: "plats", name: "Émincé de poulet", description: "Poulet à la sauce blanche, riz et légumes", price: 60, image: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=900&q=85" },
+  { category: "couscous", name: "Couscous poulet", description: "Servi le vendredi", price: 50, image: "https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&w=900&q=85" },
+  { category: "couscous", name: "Couscous viande", description: "Servi le vendredi", price: 65, image: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85" },
+  { category: "jus", name: "Orange", description: "Jus frais", price: 20, image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Carotte", description: "Jus frais", price: 22, image: "https://images.unsplash.com/photo-1547595628-c61a29f496f0?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Betterave", description: "Jus frais", price: 22, image: "https://images.unsplash.com/photo-1610970881699-44a5587cabec?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Concombre", description: "Jus frais", price: 22, image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Citron", description: "Jus frais", price: 22, image: "https://images.unsplash.com/photo-1513558161293-cdaf765edfd?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Pomme", description: "Jus frais", price: 24, image: "https://images.unsplash.com/photo-1570913149827-d2ac84ab3f9a?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Banane", description: "Jus frais", price: 25, image: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Fraise de saison", description: "Selon la saison", price: 25, image: "https://images.unsplash.com/photo-1490818387583-1baba5e638af?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Kiwi", description: "Jus frais", price: 25, image: "https://images.unsplash.com/photo-1585059895524-72359e06133a?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Ananas", description: "Jus frais", price: 30, image: "https://images.unsplash.com/photo-1589733955941-5eeaf752f6dd?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Mangue", description: "Jus frais", price: 30, image: "https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Jus de fruits", description: "Mélange de fruits", price: 35, image: "https://images.unsplash.com/photo-1546173159-315724a31696?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Avocat", description: "Jus frais", price: 35, image: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=85" },
+  { category: "jus", name: "Avocat aux fruits secs", description: "Avocat et fruits secs", price: 40, image: "https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=85" },
+  { category: "salades-sandwichs", name: "Salades fraîches", description: "Découvrez notre sélection", price: null, image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85" },
+  { category: "salades-sandwichs", name: "Sandwichs & paninis", description: "Plusieurs choix disponibles", price: null, image: "https://images.unsplash.com/photo-1553909489-cd47e0ef937f?auto=format&fit=crop&w=900&q=85" },
+  { category: "desserts", name: "Crêpes & gaufres", description: "Sélection sucrée de la maison", price: null, image: "https://images.unsplash.com/photo-1562376552-0d160a2f238d?auto=format&fit=crop&w=900&q=85" },
+  { category: "boissons", name: "Boissons chaudes & froides", description: "Café, thé, sodas et boissons fraîches", price: null, image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85" },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#07182c" />
+  <meta name="description" content="La carte de Café Arabica à Agadir." />
+  <title>Café Arabica | La carte</title>
+  <style>
+    :root{--ink:#07182c;--ink2:#0b223b;--panel:#102a43;--gold:#d7b56d;--gold2:#f0dba7;--ivory:#f8f2e6;--muted:#b9c1c8;--line:rgba(215,181,109,.38)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;background:var(--ink);color:var(--ivory);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}
+    .shell{width:min(100%,1060px);margin:auto}.hero{position:relative;overflow:hidden;text-align:center;padding:35px 18px 28px;background:radial-gradient(ellipse at 50% 0%,#1c3c58 0%,#0b223b 42%,#07182c 78%);border-bottom:1px solid var(--line)}.hero:before,.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #d7b56d24;border-radius:50%;top:-90px}.hero:before{left:-80px}.hero:after{right:-80px}.seal{position:relative;z-index:1;width:76px;height:76px;margin:0 auto 14px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;outline:1px solid #d7b56d55;outline-offset:5px;color:var(--gold2);font:italic 29px Georgia,serif;letter-spacing:2px}.eyebrow{color:var(--gold);font-size:9px;font-weight:700;letter-spacing:.34em;text-transform:uppercase}h1{margin:10px 0 8px;color:#fff8e9;font:500 clamp(28px,6vw,47px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:.105em}.hero p{margin:0;color:#d1d0c8;font:italic 13px Georgia,serif;letter-spacing:.025em}.ornament{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px auto 0;color:var(--gold);font-size:10px}.ornament:before,.ornament:after{content:"";width:44px;height:1px;background:var(--line)}
+    .nav-wrap{position:sticky;top:0;z-index:20;background:rgba(7,24,44,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.nav{display:flex;gap:7px;overflow:auto;padding:12px 14px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{flex:none;padding:9px 13px;border:1px solid #d7b56d55;border-radius:2px;color:#e9dfca;font-size:10px;letter-spacing:.045em}.nav a:first-child,.nav a:hover,.nav a:focus{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+    main{padding:29px 15px 52px}.section{margin:0 auto 38px;max-width:980px}.section-heading{text-align:center;margin-bottom:18px}.section-kicker{display:block;margin-bottom:7px;color:var(--gold);font-size:9px;letter-spacing:.28em;text-transform:uppercase}.section-heading h2{margin:0;color:var(--gold2);font:500 clamp(23px,4vw,30px)/1.15 Georgia,serif}.section-heading p{margin:8px 0 0;color:var(--muted);font:italic 12px Georgia,serif}.heading-rule{display:flex;align-items:center;gap:10px;justify-content:center;margin:12px auto 0;color:var(--gold);font-size:10px}.heading-rule:before,.heading-rule:after{content:"";width:38px;height:1px;background:var(--line)}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{min-width:0;overflow:hidden;background:linear-gradient(145deg,#112d47,#0b2037);border:1px solid var(--line);box-shadow:0 8px 22px #00000018}.photo-wrap{position:relative;overflow:hidden;aspect-ratio:1.48;background:#122b42}.photo{display:block;width:100%;height:100%;object-fit:cover;transition:transform .45s ease}.card:hover .photo{transform:scale(1.04)}.photo-wrap:after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(transparent,rgba(7,24,44,.55));pointer-events:none}.card-body{padding:13px 13px 14px}.item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:9px}.item-name{margin:0;color:#fff9ec;font:500 16px/1.25 Georgia,serif}.price{flex:none;color:var(--gold2);font-size:13px;font-weight:700;white-space:nowrap}.price small{font-size:9px;font-weight:500;color:var(--gold);letter-spacing:.05em}.desc{margin:7px 0 0;color:#c2cbd2;font-size:11px;line-height:1.5}.featured{grid-column:span 2;display:grid;grid-template-columns:1.1fr 1fr}.featured .photo-wrap{height:100%;min-height:195px;aspect-ratio:auto}.featured .card-body{align-self:center;padding:20px}.featured .item-name{font-size:21px}.featured .price{font-size:16px}.featured .desc{font-size:12px}.ribbon{display:inline-block;margin-bottom:9px;color:var(--gold);font-size:9px;letter-spacing:.2em;text-transform:uppercase}.price-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;border-top:1px solid var(--line)}.price-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid #d7b56d25}.price-row span:first-child{color:#f6f0e4;font:15px Georgia,serif}.price-row strong{color:var(--gold2);font-size:13px;white-space:nowrap}.empty-note{margin:0;padding:14px;border:1px solid var(--line);color:var(--muted);font-size:12px;text-align:center}
+    footer{text-align:center;padding:27px 16px 32px;border-top:1px solid var(--line);background:#061426}.footer-brand{color:var(--gold2);font:18px Georgia,serif;letter-spacing:.16em}.footer-sub{margin:8px 0 0;color:var(--muted);font-size:10px;letter-spacing:.08em}.disclaimer{margin:14px auto 0;max-width:600px;color:#778795;font-size:9px;line-height:1.5}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-body{padding:11px}.item-name{font-size:14px}.price{font-size:12px}.featured{grid-column:span 2}.hero{padding-top:30px}.photo-wrap{aspect-ratio:1.25}}
+    @media(max-width:430px){.hero{padding:28px 16px 24px}.seal{width:66px;height:66px;font-size:25px}h1{font-size:29px;letter-spacing:.075em}.nav{gap:6px;padding:10px}.nav a{padding:8px 10px;font-size:10px}main{padding:25px 12px 40px}.grid{gap:8px}.card-body{padding:10px}.item-name{font-size:13px}.desc{font-size:10px}.price{font-size:11px}.featured{display:block}.featured .photo-wrap{min-height:0;aspect-ratio:1.65}.featured .card-body{padding:12px}.featured .item-name{font-size:16px}.price-list{grid-template-columns:1fr}.section{margin-bottom:32px}}
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="shell"><div class="seal">CA</div><div class="eyebrow">Café · Restaurant · Agadir</div><h1>CAFÉ ARABICA</h1><p>Une pause raffinée, des saveurs à partager.</p><div class="ornament">✦</div></div></header>
+  <div class="nav-wrap"><nav class="nav shell" aria-label="Catégories du menu">{categories.map((c)=><a href={`#${c.id}`}>{c.label}</a>)}</nav></div>
+  <main class="shell">
+    {categories.map((category)=>{const categoryItems=items.filter((item)=>item.category===category.id);return <section class="section" id={category.id}><div class="section-heading"><span class="section-kicker">Café Arabica · La carte</span><h2>{category.label}</h2><p>{category.id==="petit-dejeuner"?"Commencez la journée avec gourmandise.":category.id==="couscous"?"Notre rendez-vous du vendredi.":category.id==="jus"?"Fraîcheur et fruits au quotidien.":"Préparé pour votre moment de plaisir."}</p><div class="heading-rule">✧</div></div>
+      {category.id==="jus"? <div class="price-list">{categoryItems.map((item)=><div class="price-row"><span>{item.name}</span><strong>{item.price} DH</strong></div>)}</div>:<div class="grid">{categoryItems.map((item,index)=><article class={`card ${item.featured?"featured":""}`}><div class="photo-wrap"><img class="photo" src={item.image} alt={item.name} loading="lazy" /></div><div class="card-body">{item.featured&&<span class="ribbon">La sélection maison</span>}<div class="item-top"><h3 class="item-name">{item.name}</h3>{item.price!==null&&<span class="price">{item.price} <small>DH</small></span>}</div><p class="desc">{item.description}</p></div></article>)}</div>}</section>})}
+  </main>
+  <footer><div class="footer-brand">CAFÉ ARABICA</div><p class="footer-sub">AGADIR · MAROC</p><p class="disclaimer">Les photographies sont illustratives. Les détails des plats et les prix des catégories sans tarif affiché restent à confirmer auprès du café.</p></footer>
+</body>
+</html>

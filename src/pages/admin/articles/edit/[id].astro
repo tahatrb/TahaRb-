@@ -1,0 +1,282 @@
+
+---
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { env } from "cloudflare:workers";
+import { createSupabaseServerClient } from "../../../../lib/supabase-server";
+
+export const prerender = false;
+
+const runtimeEnv = env as unknown as {
+  PUBLIC_SUPABASE_URL?: string;
+  PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
+};
+
+const supabaseUrl =
+  runtimeEnv.PUBLIC_SUPABASE_URL ||
+  import.meta.env.PUBLIC_SUPABASE_URL;
+
+const supabaseKey =
+  runtimeEnv.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error("Supabase configuration is missing.");
+}
+
+const supabase = createSupabaseServerClient(
+  supabaseUrl,
+  supabaseKey,
+  Astro.cookies,
+  Astro.request
+);
+
+const { id } = Astro.params;
+
+if (!id) {
+  return new Response("Article ID is missing.", { status: 400 });
+}
+
+const { data: article, error: fetchError } = await supabase
+  .from("articles")
+  .select("*")
+  .eq("id", id)
+  .single();
+
+if (fetchError || !article) {
+  console.error("Article loading failed:", fetchError);
+  return new Response("Article not found.", { status: 404 });
+}
+
+let saveMessage = "";
+
+if (Astro.request.method === "POST") {
+  const formData = await Astro.request.formData();
+
+  const title = String(formData.get("title") || "").trim();
+  const slug = String(formData.get("slug") || "").trim();
+  const excerpt = String(formData.get("excerpt") || "").trim();
+  const content = String(formData.get("content") || "").trim();
+  const category = String(formData.get("category") || "").trim();
+  const featured_image = String(formData.get("featured_image") || "").trim();
+
+  const seo_title = String(formData.get("seo_title") || "").trim();
+  const meta_description = String(formData.get("meta_description") || "").trim();
+  const focus_keyword = String(formData.get("focus_keyword") || "").trim();
+  const canonical_url = String(formData.get("canonical_url") || "").trim();
+  const og_title = String(formData.get("og_title") || "").trim();
+  const og_description = String(formData.get("og_description") || "").trim();
+  const og_image = String(formData.get("og_image") || "").trim();
+
+  const robots_index = formData.get("robots_index") === "on";
+  const robots_follow = formData.get("robots_follow") === "on";
+
+  const status =
+    formData.get("status") === "published" ? "published" : "draft";
+
+  if (!title || !slug || !content) {
+    throw new Error("Title, slug, and content are required.");
+  }
+
+  const { error: updateError } = await supabase
+    .from("articles")
+    .update({
+      title,
+      slug,
+      excerpt,
+      content,
+      category,
+      featured_image: featured_image || null,
+      seo_title: seo_title || null,
+      meta_description: meta_description || null,
+      focus_keyword: focus_keyword || null,
+      canonical_url: canonical_url || null,
+      og_title: og_title || null,
+      og_description: og_description || null,
+      og_image: og_image || null,
+      robots_index,
+      robots_follow,
+      status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  if (updateError) {
+    console.error("Article update failed:", updateError);
+    throw new Error("Unable to update article: " + updateError.message);
+  }
+
+  return Astro.redirect("/admin/articles");
+}
+---
+
+<BaseLayout
+  title={`Edit ${article.title} | TahaRb`}
+  description="Edit your article."
+>
+  <main class="editor-container">
+    <header class="editor-header">
+      <div>
+        <p class="eyebrow">CONTENT MANAGEMENT</p>
+        <h1>Edit Article</h1>
+        <p>Update, organize and publish your content.</p>
+      </div>
+
+      <a href="/admin/articles">Back to Articles</a>
+    </header>
+
+    <form method="POST" class="article-form">
+      <label>
+        Article Title
+        <input
+          type="text"
+          name="title"
+          value={article.title}
+          required
+        />
+      </label>
+
+      <label>
+        URL Slug
+        <input
+          type="text"
+          name="slug"
+          value={article.slug}
+          required
+        />
+      </label>
+
+      <label>
+        Excerpt
+        <textarea name="excerpt" rows="3">{article.excerpt || ""}</textarea>
+      </label>
+
+      <label>
+        Category
+        <input
+          type="text"
+          name="category"
+          value={article.category || ""}
+        />
+      </label>
+
+      <label>
+        Featured Image URL
+        <input
+          type="url"
+          name="featured_image"
+          value={article.featured_image || ""}
+        />
+      </label>
+
+      <label>
+        Article Content
+        <textarea
+          name="content"
+          rows="18"
+          required
+        >{article.content || ""}</textarea>
+      </label>
+
+      <section class="seo-panel">
+        <div class="seo-heading">
+          <div>
+            <p class="eyebrow">SEARCH OPTIMIZATION</p>
+            <h2>SEO Settings</h2>
+            <p>Optimize your article for search engines.</p>
+          </div>
+        </div>
+
+        <label>
+          Focus Keyword
+          <input
+            type="text"
+            name="focus_keyword"
+            value={article.focus_keyword || ""}
+          />
+        </label>
+
+        <label>
+          SEO Title
+          <input
+            type="text"
+            name="seo_title"
+            value={article.seo_title || ""}
+          />
+        </label>
+
+        <label>
+          Meta Description
+          <textarea
+            name="meta_description"
+            rows="3"
+          >{article.meta_description || ""}</textarea>
+        </label>
+
+        <label>
+          Canonical URL
+          <input
+            type="url"
+            name="canonical_url"
+            value={article.canonical_url || ""}
+          />
+        </label>
+
+        <label>
+          Open Graph Title
+          <input
+            type="text"
+            name="og_title"
+            value={article.og_title || ""}
+          />
+        </label>
+
+        <label>
+          Open Graph Description
+          <textarea
+            name="og_description"
+            rows="2"
+          >{article.og_description || ""}</textarea>
+        </label>
+
+        <label>
+          Open Graph Image URL
+          <input
+            type="url"
+            name="og_image"
+            value={article.og_image || ""}
+          />
+        </label>
+
+        <div class="seo-options">
+          <label>
+            <input
+              type="checkbox"
+              name="robots_index"
+              checked={article.robots_index !== false}
+            />
+            Allow search engines to index this article
+          </label>
+
+          <label>
+            <input
+              type="checkbox"
+              name="robots_follow"
+              checked={article.robots_follow !== false}
+            />
+            Allow search engines to follow links
+          </label>
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <button type="submit" name="status" value="draft">
+          Save Draft
+        </button>
+
+        <button type="submit" name="status" value="published">
+          Publish Article
+        </button>
+      </div>
+    </form>
+  </main>
+</BaseLayout>

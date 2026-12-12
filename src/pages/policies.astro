@@ -1,0 +1,612 @@
+
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const policies = [
+  { id: "privacy-policy", label: "Privacy Policy" },
+  { id: "terms", label: "Terms & Conditions" },
+  { id: "shipping-policy", label: "Shipping Policy" },
+  { id: "returns-policy", label: "Returns & Refunds" },
+  { id: "cookie-policy", label: "Cookie Policy" },
+  { id: "payment-policy", label: "Payment Policy" },
+];
+---
+
+<BaseLayout
+  title="Policies | TahaRb"
+  description="Read the privacy, terms, shipping, returns, cookie and payment policies of TahaRb."
+>
+  <main class="policies-page">
+    <header class="policies-hero">
+      <span class="eyebrow">TAHARB / LEGAL</span>
+      <h1>Policies & <span>Information.</span></h1>
+      <p>
+        Everything you need to know about using our website,
+        shopping with TahaRb and protecting your information.
+      </p>
+    </header>
+
+    <div class="policies-layout">
+      <aside class="policies-nav">
+        <p class="nav-heading">ON THIS PAGE</p>
+
+        {policies.map((policy, index) => (
+          <a href={`#${policy.id}`}>
+            <span>{String(index + 1).padStart(2, "0")}</span>
+            {policy.label}
+          </a>
+        ))}
+      </aside>
+
+      <div class="policy-content">
+        <section id="privacy-policy" class="policy-section">
+          <span class="section-label">01 / PRIVACY</span>
+          <h2>Privacy Policy</h2>
+          <p class="updated">Last updated: November 17, 2026</p>
+
+          <h3>1. Who We Are</h3>
+          <p>
+            This Privacy Policy explains how TahaRb ("TahaRb", "we", "us"
+            or "our") handles information when you visit taharb.com,
+            contact us or place an order. It applies to information
+            processed in connection with our website and online store.
+          </p>
+
+          <h3>2. Information We Collect</h3>
+          <p>
+            We collect information that is reasonably necessary to
+            communicate with customers, accept and fulfill orders,
+            provide support, protect the store and operate the website.
+            Depending on how you use TahaRb, this may include your name,
+            email address, billing and delivery address, order details,
+            product selections, messages you send us, and information
+            about the status of a payment or transaction.
+          </p>
+          <p>
+            Payment transactions are handled by the payment provider
+            shown at checkout. When PayPal is used, PayPal processes
+            payment information under its own privacy terms. TahaRb may
+            receive transaction references, payment status and other
+            information needed to confirm and manage an order. TahaRb
+            does not store customers' full payment card numbers.
+          </p>
+          <p>
+            When you visit the website, technical information may also
+            be processed by the website host or service providers to
+            deliver pages, maintain security, diagnose errors and prevent
+            misuse. We do not ask visitors to provide unrelated personal
+            details for ordinary browsing.
+          </p>
+
+          <h3>3. How We Use Information</h3>
+          <p>
+            We use information to respond to enquiries, process and
+            confirm orders, arrange production and delivery, provide
+            customer service, handle returns and refunds, maintain
+            website functionality, protect against fraud or misuse,
+            meet applicable legal and accounting obligations, and
+            improve the shopping experience.
+          </p>
+          <p>
+            If Google Analytics is enabled on the website, we may use
+            analytics information to understand website visits and
+            interactions, including page views, product views and
+            shopping activity. Analytics is used to understand and
+            improve the website, not to sell customers' personal
+            information.
+          </p>
+
+          <h3>4. Production, Payment and Other Service Providers</h3>
+          <p>
+            TahaRb works with third-party providers to operate the store.
+            We may share the information needed to complete a transaction
+            with PayPal or another payment provider, and the order details
+            and delivery information needed with Printful or the relevant
+            production and shipping partner. These providers use
+            information according to their own terms and privacy
+            practices and may process it in countries other than yours.
+          </p>
+          <p>
+            We may also use website hosting, security, technical support
+            and analytics providers where needed to operate and improve
+            TahaRb. We do not sell customers' personal information.
+            We do not share personal information with unrelated parties
+            for their own independent marketing.
+          </p>
+
+          <h3>5. Cookies and Analytics</h3>
+          <p>
+            Cookies and similar technologies may be used for essential
+            website functions, such as remembering settings or supporting
+            shopping and checkout features. If analytics tools such as
+            Google Analytics are activated, they may use cookies or
+            similar technologies to measure visits and website usage.
+          </p>
+          <p>
+            Where applicable law requires consent before non-essential
+            cookies or analytics technologies are used, those technologies
+            should only be activated after the required choice has been
+            obtained. You can also manage or delete cookies through your
+            browser settings, although blocking essential cookies may
+            affect parts of the store.
+          </p>
+
+          <h3>6. How Long We Keep Information</h3>
+          <p>
+            We keep personal information only for as long as reasonably
+            necessary for the purposes described in this policy, including
+            fulfilling orders, providing support, handling disputes,
+            maintaining business records, meeting legal obligations and
+            protecting the website. The appropriate period depends on
+            the type of information and the reason it was collected.
+          </p>
+
+          <h3>7. Security</h3>
+          <p>
+            We use reasonable measures intended to protect information
+            against unauthorized access, loss, misuse or alteration.
+            No website, transmission or storage system can be guaranteed
+            to be completely secure, so we cannot promise absolute
+            security.
+          </p>
+
+          <h3>8. International Processing</h3>
+          <p>
+            Because TahaRb serves customers in different countries and
+            uses service providers that may operate internationally,
+            information may be processed or stored outside the country
+            where you live. Where required, appropriate safeguards
+            should be used for such transfers.
+          </p>
+
+          <h3>9. Your Privacy Choices and Rights</h3>
+          <p>
+            Depending on your location and applicable law, you may have
+            the right to request access to personal information,
+            correction of inaccurate information, deletion of eligible
+            information, or to object to or restrict certain processing.
+            You may make a privacy request through our
+            <a href="/contact">Contact page</a>. We may need to verify
+            your identity before responding.
+          </p>
+          <p>
+            Some information may need to be retained where required by
+            law or where it is necessary to complete a transaction,
+            resolve a dispute, maintain required records or establish
+            or defend legal claims. These limits do not remove any
+            rights that cannot lawfully be restricted.
+          </p>
+
+          <h3>10. Children's Privacy</h3>
+          <p>
+            TahaRb's online store is not intended to encourage children
+            to submit personal information. If you believe a child has
+            provided personal information to us, please contact us so
+            we can review the request.
+          </p>
+
+          <h3>11. Changes to This Policy</h3>
+          <p>
+            We may update this Privacy Policy when our services,
+            technology or legal obligations change. The latest revision
+            date will be shown at the top of this page.
+          </p>
+
+          <h3>12. Contact</h3>
+          <p>
+            For questions or requests concerning personal information,
+            please visit our <a href="/contact">Contact page</a>.
+          </p>
+        </section>
+
+        <section id="terms" class="policy-section">
+          <span class="section-label">02 / TERMS</span>
+          <h2>Terms & Conditions</h2>
+          <p>
+            These terms govern your use of the TahaRb website and
+            online store. By using our services, you agree to comply
+            with applicable terms and conditions.
+          </p>
+          <p>
+            Product descriptions, prices, availability and website
+            content may be updated as our services evolve.
+          </p>
+          <p>
+            You must not misuse the website, interfere with its
+            operation or use its content unlawfully.
+          </p>
+          <p>
+            Detailed terms concerning purchases, intellectual
+            property, liability and disputes must be reviewed
+            before the store accepts live orders.
+          </p>
+        </section>
+
+        <section id="shipping-policy" class="policy-section">
+          <span class="section-label">03 / DELIVERY</span>
+          <h2>Shipping Policy</h2>
+          <p>
+            TahaRb products may be fulfilled through third-party
+            production and shipping partners.
+          </p>
+          <h3>Processing and Delivery</h3>
+          <p>
+            Processing and delivery times depend on the product,
+            destination and fulfillment provider. Estimated delivery
+            information will be displayed where available.
+          </p>
+          <h3>Shipping Availability</h3>
+          <p>
+            Shipping availability and costs may vary by destination.
+            A delivery option must be confirmed during checkout
+            before an order is placed.
+          </p>
+          <h3>Customs and Duties</h3>
+          <p>
+            International orders may be subject to customs duties, import taxes, and customs clearance fees imposed by the destination country.
+
+These charges are the customer's responsibility. If customs authorities or the shipping carrier require payment of these charges for the order to be released and delivered, the customer must pay them to receive the order.
+
+TahaRb does not control these charges, cannot guarantee whether they will apply, and is not responsible for delays caused by customs processing or unpaid import charges.
+
+Customers are encouraged to check their country's import rules before placing an order.
+
+          </p>
+        </section>
+
+        <section id="returns-policy" class="policy-section">
+          <span class="section-label">04 / RETURNS</span>
+          <h2>Returns, Exchanges & Refunds</h2>
+
+          <p>
+            TahaRb products are made to order. Please review the product
+            description, size information, color options and other product
+            details carefully before placing an order. This policy explains
+            how we handle damaged, defective and incorrectly fulfilled items.
+            It does not limit any consumer rights that cannot legally be
+            excluded in your country.
+          </p>
+
+          <h3>1. Report a Problem Within 48 Hours</h3>
+          <p>
+            If your order arrives damaged, defective, unusable or different
+            from what you ordered, contact TahaRb within 48 hours after
+            delivery. Include your order number and a clear description of
+            the problem. Please contact us through our
+            <a href="/contact">Contact page</a>.
+          </p>
+          <p>
+            We may ask you to provide clear photographs, a video or other
+            reasonable evidence showing the item and the problem. This helps
+            us assess the claim and, where relevant, work with our production
+            and fulfillment partner.
+          </p>
+
+          <h3>2. Review and Return Approval</h3>
+          <p>
+            We will review the information you provide and tell you whether
+            the return is approved. Please do not send an item back before
+            receiving our approval and return instructions. If a return is
+            approved, TahaRb will provide or arrange a return-shipping method
+            at no cost to you.
+          </p>
+
+          <h3>3. Return Deadline</h3>
+          <p>
+            After TahaRb approves a return and provides the return
+            instructions, you must send the item back within 14 calendar
+            days of the approval date. The item must be made available for
+            return using the instructions we provide. If you cannot meet
+            this deadline, contact us promptly. Mandatory rights under
+            applicable law take priority over this procedure.
+          </p>
+
+          <h3>4. Damaged, Defective or Unusable Items</h3>
+          <p>
+            If we confirm that an item arrived damaged, defective or
+            unusable, TahaRb will provide an appropriate remedy, which may
+            be a full refund or a free replacement. For an approved return,
+            return shipping is free and is paid for or arranged by TahaRb.
+          </p>
+          <p>
+            We will process an approved refund after the returned item has
+            been received and inspected, unless applicable law requires
+            an earlier refund. Refunds are normally sent to the original
+            payment method. The time it takes for the funds to appear
+            depends on the payment provider and the customer's financial
+            institution.
+          </p>
+
+          <h3>5. Production or Fulfillment Mistakes</h3>
+          <p>
+            If Printful or another fulfillment partner makes a production
+            or fulfillment mistake, such as printing the wrong design,
+            producing the wrong item or sending an item that does not match
+            the order, TahaRb will review the issue and offer an appropriate
+            remedy, which may include a free replacement or a full refund.
+            You will not be charged return shipping for an approved claim.
+          </p>
+
+          <h3>6. Customer-Selected Size, Color or Design</h3>
+          <p>
+            Each product is produced after an order is placed. If the item
+            was made and supplied correctly according to the options selected
+            at checkout, TahaRb does not offer a refund or free exchange
+            simply because the customer selected the wrong size, color or
+            design, or changed their mind.
+          </p>
+          <p>
+            Please check the product description, size guide, color and
+            design selection carefully before purchasing. This section does
+            not exclude remedies required by applicable consumer protection
+            law, including where a product is faulty, misdescribed or not
+            what was ordered.
+          </p>
+
+          <h3>7. Cancellations</h3>
+          <p>
+            Contact us as soon as possible if you need to request an order
+            cancellation. Because products enter production after an order
+            is placed, cancellation may not be possible once production or
+            fulfillment has started. Any cancellation rights that apply
+            under mandatory local law remain unaffected.
+          </p>
+
+          <h3>8. Payment Provider and Refund Timing</h3>
+          <p>
+            Approved refunds are normally issued through the original
+            payment method. If you paid through PayPal, the refund will be
+            processed through PayPal where available. PayPal's own buyer
+            protection or dispute rules are separate from this TahaRb
+            policy and may have their own eligibility requirements and
+            deadlines. Please do not treat this policy as a statement of
+            PayPal's independent guarantee.
+          </p>
+
+          <h3>9. How to Contact Us</h3>
+          <p>
+            To report a problem, request a return or ask about a refund,
+            visit our <a href="/contact">Contact page</a> and include your
+            order number. We will provide the next steps for your request.
+          </p>
+        </section>
+
+        <section id="cookie-policy" class="policy-section">
+          <span class="section-label">05 / COOKIES</span>
+          <h2>Cookie Policy</h2>
+          <p>
+            Cookies and similar technologies may be used to support
+            website functionality, remember preferences and understand
+            how visitors use our website.
+          </p>
+          <p>
+            You can manage cookies through your browser settings.
+            Some website features may not function correctly if
+            certain cookies are disabled.
+          </p>
+        </section>
+
+        <section id="payment-policy" class="policy-section">
+          <span class="section-label">06 / PAYMENTS</span>
+          <h2>Payment Policy</h2>
+          <p>
+            Available payment methods will be displayed during
+            checkout. Orders are subject to successful payment
+            authorization and confirmation.
+          </p>
+          <p>
+            Prices, currency, applicable taxes and any additional
+            charges should be reviewed before completing a purchase.
+          </p>
+          <p>
+            Payment processing may be handled by third-party
+            payment providers. TahaRb does not intend to store
+            customers' full payment card details.
+          </p>
+        </section>
+
+        <section id="copyright-policy" class="policy-section">
+          <span class="section-label">07 / COPYRIGHT</span>
+          <h2>Copyright Policy</h2>
+          <p>
+            All original content published on TahaRb, including
+            website text, graphics, illustrations, artwork,
+            product designs, photographs, logos and branding,
+            is owned by TahaRb or used with permission from
+            the respective rights holders, unless otherwise stated.
+          </p>
+          <p>
+            No content from this website may be copied,
+            reproduced, modified, distributed, republished,
+            displayed or used for commercial purposes without
+            prior written permission from the relevant rights
+            holder.
+          </p>
+          <p>
+            Purchasing a product from TahaRb does not transfer
+            ownership of its underlying artwork, designs or
+            intellectual property. All applicable intellectual
+            property rights remain with their respective owners.
+          </p>
+          <p>
+            If you believe that content available on TahaRb
+            infringes your copyright, please contact us with
+            a description of the copyrighted work, the location
+            of the allegedly infringing content and your contact
+            information so we can review the matter.
+          </p>
+          <p>
+            TahaRb reserves the right to investigate copyright
+            complaints and remove or restrict access to content
+            where appropriate.
+          </p>
+        </section>
+
+
+      </div>
+    </div>
+
+    <div class="policies-contact">
+      <h2>Still have questions?</h2>
+      <p>Contact us if you need clarification about our policies.</p>
+      <a href="/contact">Contact TahaRb ↗</a>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .policies-page {
+    width: min(100% - 36px, 1100px);
+    margin: 0 auto;
+    padding: 55px 0 80px;
+  }
+
+  .policies-hero {
+    max-width: 750px;
+    margin-bottom: 55px;
+  }
+
+  .eyebrow,
+  .section-label {
+    color: #a47c4a;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+
+  .policies-hero h1 {
+    margin: 18px 0;
+    font-size: clamp(38px, 8vw, 64px);
+  }
+
+  .policies-hero h1 span {
+    color: #a47c4a;
+  }
+
+  .policies-hero > p {
+    max-width: 540px;
+    font-size: 14px;
+  }
+
+  .policies-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .policies-nav {
+    align-self: start;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ece7e0;
+    border-radius: 12px;
+  }
+
+  .nav-heading {
+    margin-bottom: 12px;
+    color: #a47c4a;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+
+  .policies-nav a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eeeae5;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .policies-nav a:last-child {
+    border-bottom: 0;
+  }
+
+  .policies-nav a span {
+    color: #a47c4a;
+    font-size: 10px;
+  }
+
+  .policy-section {
+    padding: 30px 0;
+    border-bottom: 1px solid #e8e3dc;
+    scroll-margin-top: 100px;
+  }
+
+  .policy-section:first-child {
+    padding-top: 0;
+  }
+
+  .policy-section h2 {
+    margin: 13px 0;
+    font-size: clamp(27px, 5vw, 36px);
+  }
+
+  .policy-section h3 {
+    margin: 27px 0 9px;
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .policy-section p {
+    margin: 12px 0;
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  .policy-section p a {
+    color: #a47c4a;
+    text-decoration: underline;
+  }
+
+  .policy-section .updated {
+    color: #999;
+    font-size: 11px;
+  }
+
+  .policies-contact {
+    margin-top: 55px;
+    padding: 30px 22px;
+    background: #171717;
+    color: white;
+    text-align: center;
+  }
+
+  .policies-contact h2 {
+    font-size: 27px;
+  }
+
+  .policies-contact p {
+    color: #bbb;
+    font-size: 13px;
+  }
+
+  .policies-contact a {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 13px 20px;
+    background: #b18447;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  @media (min-width: 800px) {
+    .policies-page {
+      padding-top: 85px;
+    }
+
+    .policies-layout {
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 65px;
+    }
+
+    .policies-nav {
+      position: sticky;
+      top: 110px;
+    }
+  }
+</style>

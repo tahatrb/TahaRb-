@@ -1,0 +1,809 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { env } from "cloudflare:workers";
+import { createSupabaseServerClient } from "../../../lib/supabase-server";
+
+const pageTitle = "Create Article | TahaRb";
+
+const runtimeEnv = env as unknown as {
+  PUBLIC_SUPABASE_URL?: string;
+  PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
+};
+
+const supabaseUrl =
+  runtimeEnv.PUBLIC_SUPABASE_URL ||
+  import.meta.env.PUBLIC_SUPABASE_URL;
+
+const supabaseKey =
+  runtimeEnv.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error("Supabase configuration is missing.");
+}
+
+const supabase = createSupabaseServerClient(
+  supabaseUrl,
+  supabaseKey,
+  Astro.cookies,
+  Astro.request
+);
+
+if (Astro.request.method === "POST") {
+  const formData = await Astro.request.formData();
+
+  const title = String(formData.get("title") || "").trim();
+  const slug = String(formData.get("slug") || "").trim();
+  const excerpt = String(formData.get("excerpt") || "").trim();
+  const content = String(formData.get("content") || "").trim();
+  const category = String(formData.get("category") || "").trim();
+  const featured_image = String(formData.get("featured_image") || "").trim();
+
+const seo_title = String(formData.get("seo_title") || "").trim();
+const meta_description = String(formData.get("meta_description") || "").trim();
+const focus_keyword = String(formData.get("focus_keyword") || "").trim();
+const canonical_url = String(formData.get("canonical_url") || "").trim();
+const og_title = String(formData.get("og_title") || "").trim();
+const og_description = String(formData.get("og_description") || "").trim();
+const og_image = String(formData.get("og_image") || "").trim();
+
+const robots_index = formData.get("robots_index") === "on";
+const robots_follow = formData.get("robots_follow") === "on";
+
+const status = formData.get("status") === "published"
+  ? "published"
+  : "draft";
+
+  if (!title || !slug || !content) {
+    throw new Error("Title, slug, and content are required.");
+  }
+
+    const { error } = await supabase
+    .from("articles")
+    .insert({
+      title,
+      slug,
+      excerpt,
+      content,
+      category,
+      featured_image: featured_image || null,
+
+      seo_title: seo_title || null,
+      meta_description: meta_description || null,
+      focus_keyword: focus_keyword || null,
+      canonical_url: canonical_url || null,
+      og_title: og_title || null,
+      og_description: og_description || null,
+      og_image: og_image || null,
+
+      robots_index,
+      robots_follow,
+
+      status,
+    });
+
+  if (error) {
+    console.error("Article creation failed:", error);
+    throw new Error("Unable to create article: " + error.message);
+  }
+
+  return Astro.redirect("/admin/articles");
+}
+---
+<BaseLayout
+  title="Create Article | TahaRb"
+  description="Create a new article."
+>
+  <main class="editor-container">
+    <header class="editor-header">
+      <div>
+        <p class="eyebrow">CONTENT MANAGEMENT</p>
+        <h1>Create Article</h1>
+        <p>Write, organize and publish your content.</p>
+      </div>
+
+      <a href="/admin/articles">Back to Articles</a>
+    </header>
+
+    <form method="POST" class="article-form">
+      <label>
+        Article Title
+        <input
+  type="text"
+  name="title"
+  placeholder="Enter article title"
+  required
+/>
+      </label>
+
+      <label>
+        URL Slug
+        <input
+          type="text"
+          name="slug"
+          placeholder="article-url-slug"
+          required
+        />
+      </label>
+
+      <label>
+        Excerpt
+        <textarea
+          name="excerpt"
+          rows="3"
+          placeholder="Write a short article description..."
+        ></textarea>
+      </label>
+
+      <label>
+        Category
+        <input
+          type="text"
+          name="category"
+          placeholder="Personal Development"
+        />
+      </label>
+
+      <label>
+        Featured Image URL
+        <input
+          type="url"
+          name="featured_image"
+          placeholder="https://example.com/image.jpg"
+        />
+      </label>
+
+      <label>
+        Article Content
+        <textarea
+          name="content"
+          rows="18"
+          placeholder="Write your article here..."
+          required
+        ></textarea>
+      </label>
+<section class="seo-panel">
+  <div class="seo-heading">
+    <div>
+      <p class="eyebrow">SEARCH OPTIMIZATION</p>
+      <h2>SEO Settings</h2>
+      <p>Optimize your article for search engines.</p>
+    </div>
+    <div class="seo-score">
+      <strong id="seo-score">0</strong>
+      <span>/ 100</span>
+    </div>
+  </div>
+
+  <label>
+    Focus Keyword
+    <input type="text" name="focus_keyword" id="focus_keyword"
+      placeholder="e.g. personal development" />
+  </label>
+<button type="button" id="generate-seo">
+  ✨ Generate SEO Suggestions
+</button>
+  <label>
+    SEO Title
+    <input type="text" name="seo_title" id="seo_title"
+      placeholder="Your SEO title" />
+    <small id="title-count">0 / 60 characters</small>
+  </label>
+
+  <label>
+    Meta Description
+    <textarea name="meta_description" id="meta_description"
+      rows="3" placeholder="Write your search description..."></textarea>
+    <small id="description-count">0 / 160 characters</small>
+  </label>
+<div class="google-preview">
+  <div class="google-preview-header">
+    <span>GOOGLE SEARCH PREVIEW</span>
+    <div class="preview-devices">
+  <button type="button" class="preview-device active" data-device="desktop">
+    Desktop
+  </button>
+  <button type="button" class="preview-device" data-device="mobile">
+    Mobile
+  </button>
+</div>
+  </div>
+
+  <div class="google-result">
+    <div class="google-result-url">
+      https://taharb.com/articles/<span id="preview-slug">your-article</span>/
+    </div>
+
+    <a href="#" id="preview-title" class="google-result-title">
+      Your SEO title will appear here
+    </a>
+
+    <p id="preview-description" class="google-result-description">
+      Your meta description will appear here. Write a compelling summary to encourage people to visit your article.
+    </p>
+  </div>
+</div>
+  <label>
+    Canonical URL
+    <input type="url" name="canonical_url"
+      placeholder="https://taharb.com/articles/example/" />
+  </label>
+
+  <label>
+    Open Graph Title
+    <input type="text" name="og_title"
+      placeholder="Social sharing title" />
+  </label>
+
+  <label>
+    Open Graph Description
+    <textarea name="og_description" rows="2"
+      placeholder="Description shown when shared on social media..."></textarea>
+  </label>
+
+  <label>
+    Open Graph Image URL
+    <input type="url" name="og_image"
+      placeholder="https://example.com/image.jpg" />
+  </label>
+
+  <div class="seo-options">
+    <label>
+      <input type="checkbox" name="robots_index" checked />
+      Allow search engines to index this article
+    </label>
+
+    <label>
+      <input type="checkbox" name="robots_follow" checked />
+      Allow search engines to follow links
+    </label>
+  </div>
+
+  <div class="seo-recommendations">
+  <div class="recommendations-heading">
+    <div>
+      <h3>SEO Recommendations</h3>
+      <p>Improve your article's search optimization.</p>
+    </div>
+    <span id="seo-status">Analyzing</span>
+  </div>
+
+  <ul id="seo-checks">
+    <li class="seo-empty">
+      Enter a focus keyword to begin analysis.
+    </li>
+  </ul>
+</div>
+</section>
+      <div class="form-actions">
+        <button type="submit" name="status" value="draft">
+          Save Draft
+        </button>
+
+        <button type="submit" name="status" value="published">
+          Publish Article
+        </button>
+      </div>
+    </form>
+  </main>
+</BaseLayout>
+<style>
+  .editor-container {
+    max-width: 1000px;
+    margin: 60px auto;
+    padding: 0 24px 80px;
+  }
+
+  .editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .editor-header h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    margin: 12px 0;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+
+  .editor-header a {
+    color: #493629;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .article-form {
+    display: grid;
+    gap: 24px;
+    background: #fff;
+    padding: 36px;
+    border: 1px solid #e8e1d8;
+    border-radius: 14px;
+  }
+
+  .article-form label {
+    display: grid;
+    gap: 10px;
+    font-weight: 600;
+    color: #33271f;
+  }
+
+  .article-form input,
+  .article-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: 1px solid #ddd5cb;
+    border-radius: 7px;
+    background: #fff;
+    color: #211a16;
+    font: inherit;
+    font-weight: 400;
+  }
+
+  .article-form input:focus,
+  .article-form textarea:focus {
+    outline: 2px solid #bd914e;
+    border-color: transparent;
+  }
+
+  .article-form textarea {
+    resize: vertical;
+    line-height: 1.7;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 14px;
+    padding-top: 10px;
+  }
+
+  .form-actions button {
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 7px;
+    background: #33251c;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .form-actions button:first-child {
+    background: #eee8df;
+    color: #33251c;
+  }
+
+  .form-actions button:hover {
+    opacity: 0.85;
+  }
+
+  @media (max-width: 650px) {
+    .editor-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .article-form {
+      padding: 22px;
+    }
+
+    .form-actions {
+      flex-direction: column;
+    }
+  }
+    /* SEO PANEL */
+  .seo-panel {
+    display: grid;
+    gap: 24px;
+    padding: 32px;
+    margin-top: 30px;
+    background: #faf8f4;
+    border: 1px solid #e5ded3;
+    border-radius: 14px;
+  }
+
+  .seo-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .seo-heading h2 {
+    font-size: 28px;
+    margin: 8px 0;
+  }
+
+  .seo-heading p {
+    color: #766c63;
+  }
+
+  .seo-score {
+    width: 85px;
+    height: 85px;
+    flex-shrink: 0;
+    border: 5px solid #bd914e;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .seo-score strong {
+    font-size: 28px;
+    color: #493629;
+  }
+
+  .seo-score span {
+    font-size: 12px;
+    color: #766c63;
+  }
+
+  .seo-panel label {
+    display: grid;
+    gap: 10px;
+  }
+
+  .seo-panel small {
+    color: #766c63;
+    font-size: 12px;
+  }
+
+  .seo-options {
+    display: grid;
+    gap: 14px;
+  }
+
+  .seo-panel .seo-options label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+  }
+
+  .seo-panel .seo-options input {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  .seo-recommendations {
+    padding: 22px;
+    background: white;
+    border: 1px solid #e5ded3;
+    border-radius: 10px;
+  }
+
+  .seo-recommendations h3 {
+    margin: 0 0 16px;
+  }
+
+  .seo-recommendations ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .seo-recommendations li {
+    font-size: 14px;
+  }
+
+  .seo-recommendations .passed {
+    color: #287747;
+  }
+
+  .seo-recommendations .failed {
+    color: #9a6b2f;
+  }
+
+  @media (max-width: 650px) {
+    .seo-panel {
+      padding: 20px;
+    }
+
+    .seo-heading {
+      align-items: flex-start;
+    }
+  }
+  .recommendations-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .recommendations-heading h3 {
+    margin-bottom: 6px;
+  }
+
+  .recommendations-heading p {
+    margin: 0;
+    color: #766c63;
+    font-size: 13px;
+  }
+
+  #seo-status {
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .status-good {
+    background: #e5f3e9;
+    color: #287747;
+  }
+
+  .status-warning {
+    background: #fff1d8;
+    color: #94631f;
+  }
+
+  .status-poor {
+    background: #fbe8e5;
+    color: #a33c32;
+  }
+
+  .seo-recommendations li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee9e1;
+  }
+
+  .seo-recommendations li:last-child {
+    border-bottom: none;
+  }
+
+  .seo-check-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    font-weight: 700;
+  }
+
+  .seo-recommendations .passed .seo-check-icon {
+    background: #e5f3e9;
+    color: #287747;
+  }
+
+  .seo-recommendations .failed .seo-check-icon {
+    background: #fff1d8;
+    color: #94631f;
+  }
+
+  .seo-check-status {
+    margin-left: auto;
+    font-size: 11px;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .seo-recommendations .passed .seo-check-status {
+    color: #287747;
+  }
+
+  .seo-recommendations .failed .seo-check-status {
+    color: #94631f;
+  }
+
+  @media (max-width: 600px) {
+    .recommendations-heading {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .seo-check-status {
+      display: none;
+    }
+  }
+  .preview-devices {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.preview-device {
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preview-device.active {
+  background: #111827;
+  border-color: #111827;
+  color: #ffffff;
+}
+.google-result.mobile-preview {
+  width: 100%;
+  max-width: 375px;
+  box-sizing: border-box;
+  margin: 16px auto;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.google-result.mobile-preview .google-result-title {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.google-result.mobile-preview .google-result-description {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.google-result.mobile-preview .google-result-url {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+</style>
+<script>
+  const form = document.querySelector(".article-form");
+
+  if (form) {
+    const getField = (name: string) =>
+      form.querySelector(`[name="${name}"]`) as HTMLInputElement | HTMLTextAreaElement;
+const generateSeoButton = document.querySelector("#generate-seo");
+
+if (generateSeoButton) {
+  generateSeoButton.addEventListener("click", () => {
+    const title = getField("title").value.trim();
+    const excerpt = getField("excerpt").value.trim();
+
+    if (!title || !excerpt) {
+      alert("Please enter an article title and excerpt first.");
+      return;
+    }
+
+    const seoTitle = getField("seo_title");
+    const metaDescription = getField("meta_description");
+
+    seoTitle.value = `${title} | TahaRb`.slice(0, 60);
+
+    metaDescription.value = excerpt.length > 160
+      ? excerpt.slice(0, 157).trimEnd() + "..."
+      : excerpt;
+
+    form.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+    const scoreElement = document.querySelector("#seo-score");
+    const checksElement = document.querySelector("#seo-checks");
+    const titleCount = document.querySelector("#title-count");
+    const descriptionCount = document.querySelector("#description-count");
+
+    function analyzeSEO() {
+      const title = getField("title").value.trim();
+      const slug = getField("slug").value.trim();
+      const excerpt = getField("excerpt").value.trim();
+      const content = getField("content").value.trim();
+      const keyword = getField("focus_keyword").value.trim().toLowerCase();
+      const seoTitle = getField("seo_title").value.trim();
+      const description = getField("meta_description").value.trim();
+const previewTitle = document.querySelector("#preview-title");
+const previewDescription = document.querySelector("#preview-description");
+const previewSlug = document.querySelector("#preview-slug");
+
+if (previewTitle) {
+  previewTitle.textContent = seoTitle || "Your SEO title will appear here";
+}
+
+if (previewDescription) {
+  previewDescription.textContent =
+    description || "Your meta description will appear here.";
+}
+
+if (previewSlug) {
+  previewSlug.textContent = slug || "your-article";
+}
+      const checks: { label: string; passed: boolean }[] = [];
+
+      const addCheck = (label: string, passed: boolean) => {
+        checks.push({ label, passed });
+      };
+
+      addCheck("Focus keyword is entered", !!keyword);
+      addCheck("Keyword appears in SEO title", !!keyword && seoTitle.toLowerCase().includes(keyword));
+      addCheck("Keyword appears in meta description", !!keyword && description.toLowerCase().includes(keyword));
+      addCheck("Keyword appears in URL slug", !!keyword && slug.toLowerCase().includes(keyword.replace(/\s+/g, "-")));
+      addCheck("SEO title is between 30 and 60 characters", seoTitle.length >= 30 && seoTitle.length <= 60);
+      addCheck("Meta description is between 120 and 160 characters", description.length >= 120 && description.length <= 160);
+      addCheck("Article has a title", !!title);
+      addCheck("Article has an excerpt", !!excerpt);
+      addCheck("Article content has at least 600 words", content.split(/\s+/).filter(Boolean).length >= 600);
+      addCheck("Article contains the focus keyword", !!keyword && content.toLowerCase().includes(keyword));
+
+      const score = Math.round(
+        (checks.filter((check) => check.passed).length / checks.length) * 100
+      );
+
+      if (scoreElement) scoreElement.textContent = String(score);
+
+      if (checksElement) {
+  checksElement.innerHTML = checks.map((check) => `
+    <li class="${check.passed ? "passed" : "failed"}">
+      <span class="seo-check-icon">
+        ${check.passed ? "✓" : "!"}
+      </span>
+      <span>${check.label}</span>
+      <span class="seo-check-status">
+        ${check.passed ? "Passed" : "Needs attention"}
+      </span>
+    </li>
+  `).join("");
+}
+
+const statusElement = document.querySelector("#seo-status");
+
+if (statusElement) {
+  statusElement.textContent =
+    score >= 80 ? "Good" :
+    score >= 50 ? "Needs improvement" :
+    "Poor";
+
+  statusElement.className =
+    score >= 80 ? "status-good" :
+    score >= 50 ? "status-warning" :
+    "status-poor";
+}
+
+      if (titleCount) {
+        titleCount.textContent = `${seoTitle.length} / 60 characters`;
+      }
+
+      if (descriptionCount) {
+        descriptionCount.textContent = `${description.length} / 160 characters`;
+      }
+    }
+
+    form.addEventListener("input", analyzeSEO);
+    analyzeSEO();
+  }
+    const deviceButtons = document.querySelectorAll(".preview-device");
+  const googleResult = document.querySelector(".google-result");
+
+  deviceButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const device = button.getAttribute("data-device");
+
+      deviceButtons.forEach((item) => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      if (googleResult) {
+        googleResult.classList.toggle(
+          "mobile-preview",
+          device === "mobile"
+        );
+      }
+    });
+  });
+</script>

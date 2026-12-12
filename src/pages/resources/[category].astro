@@ -1,0 +1,241 @@
+
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { categories } from "../../data/resources.js";
+
+function slugify(value: string) {  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+export function getStaticPaths() {
+  return Object.entries(categories).map(([slug, data]) => ({
+    params: { category: slug },
+    props: { category: data, categorySlug: slug },
+  }));
+}
+
+const { category, categorySlug } = Astro.props;
+---
+
+<BaseLayout
+  title={`${category.title} Resources | TahaRb`}
+  description={category.description}
+>
+  <main class="resources-page">
+    <div class="container">
+      <a class="back-link" href="/resources">← All resources</a>
+
+      <header class="page-header">
+        <p class="eyebrow">Curated Collection</p>
+        <h1>{category.title}</h1>
+        <p class="subtitle">{category.description}</p>
+      </header>
+
+      <section aria-label={`${category.title} resource directory`}>
+        <div class="resource-grid">
+          {category.resources.map((resource) => (
+            <article class="resource-card">
+              <span class="resource-label">RESOURCE GUIDE</span>
+
+              <h2>{resource.name}</h2>
+
+              <p>{resource.description}</p>
+
+              <a
+                class="resource-link"
+                href={`/resources/item/${slugify(resource.name)}`}
+                aria-label={`Read our ${resource.name} resource guide`}
+              >
+                Read resource guide <span aria-hidden="true">↗</span>
+              </a>
+
+              <a
+                class="official-link"
+                href={resource.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Official website ↗
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <div class="suggest">
+        <h2>Know a useful resource?</h2>
+        <p>Help improve this collection by suggesting a resource.</p>
+        <a class="button" href="/contact">Suggest a resource</a>
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<style>
+  .resources-page {
+    padding: 72px 0 100px;
+    background: #f8f5f1;
+    min-height: 70vh;
+  }
+
+  .container {
+    width: min(1120px, 90%);
+    margin-inline: auto;
+  }
+
+  .back-link {
+    color: #555;
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: #8a6735;
+  }
+
+  .page-header {
+    text-align: center;
+    padding: 65px 0;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #777;
+    font-size: 0.85rem;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    margin: 16px 0;
+  }
+
+  .subtitle {
+    max-width: 680px;
+    margin: auto;
+    color: #666;
+    line-height: 1.8;
+    font-size: 1.1rem;
+  }
+
+  .resource-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .resource-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    background: white;
+    border: 1px solid #ece7e0;
+    border-radius: 18px;
+    padding: 28px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .resource-card:hover {
+    transform: translateY(-5px);
+    border-color: #d8c6ad;
+  }
+
+  .resource-label {
+    color: #8a6735;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+
+  .resource-card h2 {
+    font-size: 1.35rem;
+    margin: 16px 0 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .resource-card p {
+    color: #666;
+    line-height: 1.8;
+    flex-grow: 1;
+    margin: 0 0 24px;
+  }
+
+  .resource-card a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .resource-link {
+    color: #765426;
+  }
+
+  .official-link {
+    color: #777;
+    font-size: 0.88rem;
+    margin-top: 16px;
+  }
+
+  .resource-card a:hover,
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .resource-card a:focus-visible,
+  .back-link:focus-visible,
+  .button:focus-visible {
+    outline: 3px solid #b38a45;
+    outline-offset: 4px;
+  }
+
+  .suggest {
+    text-align: center;
+    margin-top: 80px;
+  }
+
+  .suggest p {
+    color: #666;
+    margin: 16px 0 28px;
+  }
+
+  .button {
+    display: inline-block;
+    background: #111;
+    color: white;
+    padding: 14px 28px;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+
+  .button:hover {
+    background: #765426;
+  }
+
+  @media (max-width: 850px) {
+    .resource-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .resource-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .page-header {
+      padding: 45px 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .resource-card {
+      transition: none;
+    }
+
+    .resource-card:hover {
+      transform: none;
+    }
+  }
+</style>

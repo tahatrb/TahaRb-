@@ -1,0 +1,510 @@
+---
+const pageTitle = "Shop | TahaRb";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Discover the TahaRb collection. Streetwear inspired by discipline, individuality and personal growth." />
+    <meta name="theme-color" content="#111111" />
+    <title>{pageTitle}</title>
+    <link rel="preload" as="image" href="/images/taharb-shop-hero.webp" type="image/webp" fetchpriority="high" />
+  </head>
+  <body>
+    <header class="header">
+      <a href="/" class="logo">Taha<span>Rb.</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="/" class="nav-item">Home</a>
+        <a href="/shop" class="nav-item active">Shop</a>
+        <a href="/products" class="nav-item">All Products</a>
+        <a href="/cart" class="nav-item cart-link">Cart <span id="cart-count">0</span></a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-label="TahaRb collection">
+        <div class="hero-content">
+          <p class="eyebrow">THE TAHARB COLLECTION</p>
+          <h1>Wear your mindset.<br /><span>Live your discipline.</span></h1>
+          <p class="hero-description">Thoughtful streetwear for people who keep moving forward.</p>
+          <a href="#featured" class="hero-button">Explore the Collection</a>
+        </div>
+        <div class="hero-shade"></div>
+      </section>
+
+      <section class="featured" id="featured">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE LATEST DROP</p>
+            <h2>Featured Products</h2>
+            <p>Find the piece that speaks to your style.</p>
+          </div>
+          <a href="/products" class="view-all">View All Products <span aria-hidden="true">→</span></a>
+        </div>
+        <div id="featured-grid" class="products-grid">
+          <p class="loading">Loading the collection...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a href="/" class="footer-logo">Taha<span>Rb.</span></a>
+      <nav class="footer-links" aria-label="Policies and support">
+        <a href="/policies#privacy-policy">Privacy Policy</a>
+        <a href="/policies#terms">Terms &amp; Conditions</a>
+        <a href="/policies#shipping-policy">Shipping Policy</a>
+        <a href="/policies#returns-policy">Returns &amp; Refunds</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <small>© {new Date().getFullYear()} TahaRb. All rights reserved.</small>
+    </footer>
+  </body>
+</html>
+
+<script>
+  interface ProductVariant {
+    id: string;
+    size: string | null;
+    color: string | null;
+    price: number;
+  }
+
+  interface Product {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    price: number;
+    currency: string;
+    image_url: string | null;
+    product_variants: ProductVariant[];
+  }
+
+  interface ProductsResponse {
+    success: boolean;
+    products: Product[];
+  }
+
+  const grid = document.querySelector<HTMLDivElement>("#featured-grid");
+  const cartCount = document.querySelector<HTMLElement>("#cart-count");
+
+  async function loadFeaturedProducts() {
+    if (!grid) return;
+
+    try {
+      const response = await fetch("/api/products");
+      if (!response.ok) throw new Error("Unable to retrieve products.");
+
+      const result = (await response.json()) as ProductsResponse;
+
+      if (!result.success || !Array.isArray(result.products) || !result.products.length) {
+        grid.textContent = "Products are coming soon.";
+        return;
+      }
+
+      grid.replaceChildren();
+
+      for (const product of result.products.slice(0, 3)) {
+        const variantPrices = (product.product_variants ?? [])
+          .map((variant) => variant.price)
+          .filter((price) => Number.isFinite(price) && price >= 0);
+
+        const prices = variantPrices.length ? variantPrices : [product.price];
+        const validPrices = prices.filter((price) => Number.isFinite(price) && price >= 0);
+        if (!validPrices.length) continue;
+
+        const lowestPrice = Math.min(...validPrices);
+        const highestPrice = Math.max(...validPrices);
+        const priceLabel =
+          lowestPrice === highestPrice
+            ? `${product.currency} ${lowestPrice.toFixed(2)}`
+            : `${product.currency} ${lowestPrice.toFixed(2)} - ${highestPrice.toFixed(2)}`;
+
+        const card = document.createElement("article");
+        card.className = "product-card";
+
+        const imageLink = document.createElement("a");
+        imageLink.className = "product-image";
+        imageLink.href = `/shop/${encodeURIComponent(product.slug)}`;
+        imageLink.setAttribute("aria-label", `View ${product.name}`);
+
+        if (product.image_url) {
+          const image = document.createElement("img");
+          image.src = product.image_url;
+          image.alt = product.name;
+          image.loading = "lazy";
+          image.decoding = "async";
+          imageLink.appendChild(image);
+        } else {
+          const placeholder = document.createElement("span");
+          placeholder.textContent = "Image coming soon";
+          imageLink.appendChild(placeholder);
+        }
+
+        const info = document.createElement("div");
+        info.className = "product-info";
+
+        const title = document.createElement("h3");
+        title.textContent = product.name;
+
+        const price = document.createElement("p");
+        price.className = "product-price";
+        price.textContent = priceLabel;
+
+        const link = document.createElement("a");
+        link.href = `/shop/${encodeURIComponent(product.slug)}`;
+        link.className = "product-link";
+        link.textContent = "View Product";
+
+        info.appendChild(title);
+        info.appendChild(price);
+        info.appendChild(link);
+        card.appendChild(imageLink);
+        card.appendChild(info);
+        grid.appendChild(card);
+      }
+
+      if (!grid.children.length) grid.textContent = "Products are being prepared.";
+    } catch (error) {
+      console.error("Featured products error:", error);
+      grid.textContent = "We couldn't load products. Please try again.";
+    }
+  }
+
+  function updateCartCount() {
+    if (!cartCount) return;
+
+    try {
+      const cart = JSON.parse(localStorage.getItem("taharb-cart") || "[]");
+      const total = Array.isArray(cart)
+        ? cart.reduce(
+            (sum: number, item: { quantity?: number }) =>
+              sum + (typeof item.quantity === "number" ? item.quantity : 0),
+            0
+          )
+        : 0;
+      cartCount.textContent = String(total);
+    } catch {
+      cartCount.textContent = "0";
+    }
+  }
+
+  loadFeaturedProducts();
+  updateCartCount();
+  window.addEventListener("storage", updateCartCount);
+  window.addEventListener("pageshow", updateCartCount);
+  window.addEventListener("taharb:cart-updated", updateCartCount);
+</script>
+
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: #111;
+    color: #f7f3eb;
+    font-family: Arial, Helvetica, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+
+  .header {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    min-height: 76px;
+    padding: 0 clamp(20px, 7vw, 100px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    background: #111;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .logo, .footer-logo {
+    flex: 0 0 auto;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1;
+  }
+  .logo span, .footer-logo span { color: #c69a63; }
+  .main-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(18px, 3vw, 36px);
+  }
+  .nav-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #d0cbc2;
+    font-size: 14px;
+    transition: color .2s ease;
+  }
+  .nav-item:hover, .nav-item.active { color: #c69a63; }
+  .nav-item.active { font-weight: 700; }
+  #cart-count {
+    display: inline-flex;
+    min-width: 20px;
+    min-height: 20px;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 6px;
+    border-radius: 20px;
+    background: #c69a63;
+    color: #111;
+    font-size: 11px;
+    line-height: 1;
+  }
+
+  main { width: 100%; overflow: clip; }
+  .hero {
+    position: relative;
+    min-height: clamp(440px, 55vw, 660px);
+    padding: 90px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+    background-color: #171717;
+background-image: url("/images/taharb-shop-hero.webp");
+background-position: center 42%;
+background-size: cover;
+color: #fff;
+text-align: center;
+  }
+  .hero-shade {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0,0,0,.76), rgba(0,0,0,.38) 50%, rgba(0,0,0,.7));
+  }
+  .hero-content { width: min(100%, 850px); margin: 0 auto; }
+  .eyebrow {
+    margin: 0;
+    color: #c69a63;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    line-height: 1.6;
+  }
+  .hero h1 {
+    margin: 22px 0 18px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(42px, 6.5vw, 78px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -2px;
+    text-wrap: balance;
+  }
+  .hero h1 span { color: #d0a36c; font-style: italic; }
+  .hero-description {
+    max-width: 540px;
+    margin: 0 auto;
+    color: #e0ddd7;
+    font-size: 16px;
+    line-height: 1.8;
+  }
+  .hero-button {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 30px;
+    padding: 14px 25px;
+    background: #c69a63;
+    color: #171717;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background-color .2s ease, transform .2s ease;
+  }
+  .hero-button:hover { background: #e0b77f; transform: translateY(-2px); }
+
+  .featured {
+    width: min(100%, 1280px);
+    margin: 0 auto;
+    padding: 76px 28px 96px;
+  }
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  .section-heading h2 {
+    margin: 11px 0 8px;
+    color: #f7f3eb;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(30px, 4vw, 42px);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .section-heading p:not(.eyebrow) {
+    margin: 0;
+    color: #aaa49a;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .view-all {
+    flex: 0 0 auto;
+    padding-bottom: 4px;
+    color: #d0a36c;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .view-all:hover { color: #f0c995; }
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .product-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,.09);
+    transition: transform .2s ease, border-color .2s ease;
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(198,154,99,.55);
+  }
+  .product-image {
+    width: 100%;
+    aspect-ratio: 4 / 4.5;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 12px;
+    background: #e9e6df;
+    color: #777;
+    font-size: 13px;
+    text-align: center;
+  }
+  .product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    transition: transform .35s ease;
+  }
+  .product-card:hover .product-image img { transform: scale(1.035); }
+  .product-info { padding: 21px; }
+  .product-info h3 {
+    min-height: 2.6em;
+    margin: 0 0 12px;
+    color: #f7f3eb;
+    font-size: 18px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .product-price {
+    margin: 0 0 18px;
+    color: #d0a36c;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .product-link {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 16px;
+    background: #c69a63;
+    color: #171717;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    transition: background-color .2s ease;
+  }
+  .product-link:hover { background: #e0b77f; }
+  .loading { grid-column: 1 / -1; color: #aaa49a; }
+
+  .footer {
+    padding: 38px 24px 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    background: #0b0b0b;
+    border-top: 1px solid rgba(255,255,255,.09);
+    color: #fff;
+    text-align: center;
+  }
+  .footer-logo { font-size: 25px; }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px 26px;
+    color: #bdb7ad;
+    font-size: 13px;
+  }
+  .footer-links a:hover { color: #d0a36c; }
+  .footer small { color: #777; font-size: 12px; line-height: 1.6; }
+
+  @media (max-width: 900px) {
+    .header { padding-right: 28px; padding-left: 28px; }
+    .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  }
+
+  @media (max-width: 700px) {
+    body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+    .header { min-height: 64px; justify-content: center; padding: 14px 18px; }
+    .logo { font-size: 25px; }
+    .main-nav {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1000;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      padding: 9px 8px calc(9px + env(safe-area-inset-bottom));
+      border-top: 1px solid #333;
+      background: rgba(17,17,17,.98);
+      box-shadow: 0 -4px 18px rgba(0,0,0,.2);
+    }
+    .nav-item {
+      min-width: 0;
+      min-height: 45px;
+      justify-content: center;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .hero { min-height: 470px; padding: 65px 22px; background-position: center; }
+    .hero h1 { font-size: clamp(37px, 9vw, 54px); letter-spacing: -1.4px; }
+    .hero-description { max-width: 420px; font-size: 14px; }
+    .featured { padding: 55px 18px 68px; }
+    .section-heading {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+    .section-heading h2 { font-size: 32px; }
+    .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .product-image { aspect-ratio: 1 / 1.08; padding: 8px; }
+    .product-info { padding: 14px 12px 15px; }
+    .product-info h3 { min-height: 0; margin-bottom: 10px; font-size: 15px; line-height: 1.35; }
+    .product-price { margin-bottom: 13px; font-size: 14px; }
+    .product-link { min-height: 43px; padding: 10px 8px; font-size: 12px; }
+    .footer { padding: 34px 18px 28px; gap: 20px; }
+    .footer-links { gap: 14px 18px; font-size: 12px; }
+  }
+
+  @media (max-width: 379px) {
+    .products-grid { grid-template-columns: 1fr; gap: 18px; }
+    .product-image { aspect-ratio: 1 / .95; }
+    .product-info { padding: 18px; }
+    .product-info h3 { font-size: 17px; }
+  }
+</style>

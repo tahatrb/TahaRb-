@@ -1,0 +1,311 @@
+
+---
+const orderID = Astro.url.searchParams.get("token") ?? "";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Order Confirmation | TahaRb</title>
+  </head>
+
+  <body>
+    <main>
+      <div id="payment-data" data-order-id={orderID}></div>
+
+      <p class="eyebrow" id="eyebrow">TAHARB ORDER CONFIRMATION</p>
+
+      <div class="status-icon" id="loading-icon">...</div>
+      <div class="status-icon hidden" id="success-icon">✓</div>
+      <div class="status-icon hidden" id="error-icon">!</div>
+
+      <h1 id="payment-title">Verifying your payment</h1>
+
+      <p id="payment-message">
+        Please wait while we securely confirm your payment with PayPal.
+      </p>
+
+      <section id="order-details" class="hidden">
+        <div class="detail-row">
+          <span>Order number</span>
+          <strong id="order-number"></strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Amount paid</span>
+          <strong id="payment-amount"></strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Payment status</span>
+          <strong id="payment-status"></strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Transaction ID</span>
+          <strong id="transaction-id"></strong>
+        </div>
+      </section>
+
+      <a href="/" class="home-link">Continue shopping</a>
+    </main>
+
+    <script>
+      interface CaptureResult {
+        success?: boolean;
+        status?: string;
+        error?: string;
+        orderNumber?: string;
+        captureID?: string;
+        total?: string;
+        currency?: string;
+      }
+
+      const paymentData =
+        document.querySelector<HTMLElement>("#payment-data");
+
+      const title =
+        document.querySelector<HTMLElement>("#payment-title");
+
+      const message =
+        document.querySelector<HTMLElement>("#payment-message");
+
+      const eyebrow =
+        document.querySelector<HTMLElement>("#eyebrow");
+
+      const loadingIcon =
+        document.querySelector<HTMLElement>("#loading-icon");
+
+      const successIcon =
+        document.querySelector<HTMLElement>("#success-icon");
+
+      const errorIcon =
+        document.querySelector<HTMLElement>("#error-icon");
+
+      const orderDetails =
+        document.querySelector<HTMLElement>("#order-details");
+
+      const orderNumber =
+        document.querySelector<HTMLElement>("#order-number");
+
+      const paymentAmount =
+        document.querySelector<HTMLElement>("#payment-amount");
+
+      const paymentStatus =
+        document.querySelector<HTMLElement>("#payment-status");
+
+      const transactionID =
+        document.querySelector<HTMLElement>("#transaction-id");
+
+      function showError(errorMessage: string): void {
+        title!.textContent = "Payment confirmation pending";
+        message!.textContent = errorMessage;
+        eyebrow!.textContent = "PAYMENT NOT YET VERIFIED";
+
+        loadingIcon!.classList.add("hidden");
+        successIcon!.classList.add("hidden");
+        errorIcon!.classList.remove("hidden");
+
+        orderDetails!.classList.add("hidden");
+      }
+
+      async function capturePayment(): Promise<void> {
+        const paypalOrderID =
+          paymentData?.dataset.orderId;
+
+        if (!paypalOrderID) {
+          showError("We could not find your PayPal order reference.");
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            "/api/checkout/capture-cart-order",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                orderID: paypalOrderID,
+              }),
+            }
+          );
+
+          const result =
+            await response.json() as CaptureResult;
+
+          if (
+            !response.ok ||
+            !result.success ||
+            result.status !== "COMPLETED"
+          ) {
+            throw new Error(
+              result.error ||
+              "We could not confirm your payment."
+            );
+          }
+
+          title!.textContent = "Your order is confirmed!";
+          message!.textContent =
+            "Your payment has been successfully verified. Thank you for shopping with TahaRb!";
+
+          eyebrow!.textContent = "PAYMENT SUCCESSFULLY CONFIRMED";
+
+          loadingIcon!.classList.add("hidden");
+          errorIcon!.classList.add("hidden");
+          successIcon!.classList.remove("hidden");
+
+          orderNumber!.textContent =
+            result.orderNumber ?? "Confirmed";
+
+          paymentAmount!.textContent =
+            `${result.total ?? "0.00"} ${result.currency ?? "USD"}`;
+
+          paymentStatus!.textContent = "Paid";
+
+          transactionID!.textContent =
+            result.captureID ?? "Confirmed";
+
+          orderDetails!.classList.remove("hidden");
+
+        } catch (error: unknown) {
+          showError(
+            error instanceof Error
+              ? error.message
+              : "Something went wrong confirming your payment."
+          );
+        }
+      }
+
+      capturePayment();
+    </script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family: Arial, sans-serif;
+        background: #f5f5f5;
+        color: #171717;
+      }
+
+      main {
+        width: min(100%, 500px);
+        padding: 40px;
+        border-radius: 18px;
+        background: #fff;
+        text-align: center;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.07);
+      }
+
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        color: #777;
+      }
+
+      .status-icon {
+        width: 64px;
+        height: 64px;
+        margin: 28px auto;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #171717;
+        color: #fff;
+        font-size: 28px;
+        font-weight: 700;
+      }
+
+      #success-icon {
+        background: #16834a;
+      }
+
+      #error-icon {
+        background: #b42318;
+      }
+
+      h1 {
+        font-size: 28px;
+        line-height: 1.2;
+      }
+
+      #payment-message {
+        color: #666;
+        line-height: 1.7;
+      }
+
+      #order-details {
+        margin-top: 30px;
+        padding: 20px;
+        border-radius: 12px;
+        background: #f7f7f7;
+        text-align: left;
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e5e5e5;
+        font-size: 13px;
+      }
+
+      .detail-row:last-child {
+        border-bottom: 0;
+      }
+
+      .detail-row span {
+        color: #777;
+      }
+
+      .detail-row strong {
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+
+      .home-link {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 14px 24px;
+        border-radius: 8px;
+        background: #171717;
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .home-link:hover {
+        background: #333;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      @media (max-width: 480px) {
+        main {
+          padding: 28px 20px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </body>
+</html>

@@ -1,18 +1,43 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Search from "../components/Search.astro";
-import { getCollection } from "astro:content";
+import { env } from "cloudflare:workers";
+import { createSupabaseServerClient } from "../lib/supabase-server";
 
-const posts = await getCollection(
-  "blog",
-  ({ data }) => !data.draft
-);
 
-posts.sort(
-  (a, b) =>
-    b.data.pubDate.getTime() -
-    a.data.pubDate.getTime()
+const runtimeEnv = env as unknown as {
+  PUBLIC_SUPABASE_URL?: string;
+  PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
+};
+
+const supabaseUrl =
+  runtimeEnv.PUBLIC_SUPABASE_URL ||
+  import.meta.env.PUBLIC_SUPABASE_URL;
+
+const supabaseKey =
+  runtimeEnv.PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  throw new Error("Supabase configuration is missing.");
+}
+
+const supabase = createSupabaseServerClient(
+  supabaseUrl,
+  supabaseKey,
+  Astro.cookies,
+  Astro.request
 );
+const { data: posts, error } = await supabase
+  .from("articles")
+  .select("*")
+  .eq("status", "published")
+  .order("created_at", { ascending: false });
+
+if (error) {
+  console.error("Failed to load articles:", error);
+  throw new Error("Unable to load articles.");
+}
 ---
 
 <BaseLayout
@@ -41,23 +66,23 @@ posts.sort(
           >
 
             <span class="category">
-              {post.data.category}
+              {post.category}
             </span>
 
             <h2>
-              <a href={`/articles/${post.id}/`}>
-                {post.data.title}
+              <a href={`/articles/${post.slug}/`}>
+                {post.title}
               </a>
             </h2>
 
             <p>
-              {post.data.description}
+              {post.excerpt}
             </p>
 
             <small>
-              By {post.data.author}
+              By Taha RB
               •
-              {post.data.pubDate.toLocaleDateString()}
+              {new Date(post.created_at).toLocaleDateString()}
             </small>
 
           </article>

@@ -1,495 +1,577 @@
+
 ---
+import { categories } from "../data/resources.js";
+
+const categoryIcons: Record<string, string> = {
+  "ai-tools": "✳",
+  productivity: "✓",
+  books: "▤",
+  business: "↗",
+  design: "✳",
+  development: "</>",
+};
+
+const categoryThemes: Record<string, string> = {
+  "ai-tools": "blue",
+  productivity: "green",
+  books: "amber",
+  business: "purple",
+  design: "pink",
+  development: "teal",
+};
+
+const resourceCategories = Object.entries(categories).map(
+  ([slug, category], index) => ({
+    slug,
+    title: category.title,
+    icon: categoryIcons[slug] || "✦",
+    theme: categoryThemes[slug] || "amber",
+    number: String(index + 1).padStart(2, "0"),
+  })
+);
+
+const mainLinks = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Resources", href: "/resources" },
+  { label: "Contact", href: "/contact" },
+  { label: "Shop", href: "/shop" },
+  { label: "Services", href: "/services" },
+  { label: "blog", href: "/blog" },
+];
 ---
 
 <header class="site-header">
+  <div class="navbar-container">
 
-  <div class="scroll-progress">
-    <div class="scroll-progress-bar" id="scroll-progress"></div>
-  </div>
+    <!-- Brand -->
+    <a href="/" class="brand" aria-label="TahaRb homepage">
+      <span class="brand-symbol">T</span>
+      <span class="brand-name">Taha<span>Rb</span></span>
+    </a>
 
-  <nav class="navbar">
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Main navigation">
+      {mainLinks.map((link) => (
+        <a href={link.href} class="nav-link">
+          {link.label}
+        </a>
+      ))}
 
-    <div class="nav-container">
+      <!-- Categories dropdown -->
+      <div class="nav-dropdown">
+        <button
+          class="nav-link dropdown-trigger"
+          type="button"
+          aria-expanded="false"
+        >
+          Explore
+          <span class="dropdown-arrow">⌄</span>
+        </button>
 
-      <a href="/" class="brand">
-        TahaRb
+        <div class="dropdown-menu">
+          <div class="dropdown-heading">
+            <span>EXPLORE TOPICS</span>
+            <span class="dropdown-count">
+              {String(resourceCategories.length).padStart(2, "0")} CATEGORIES
+            </span>
+          </div>
+
+          {resourceCategories.map((category) => (
+            <a
+              href={`/resources/${category.slug}`}
+              class="category-link"
+              data-theme={category.theme}
+            >
+              <span class="category-icon">{category.icon}</span>
+              <span class="category-title">{category.title}</span>
+              <span class="category-number">{category.number}</span>
+            </a>
+          ))}
+
+          <a href="/resources" class="all-resources-link">
+            Browse all resources <span>↗</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Right side -->
+    <div class="navbar-actions">
+      <a href="/resources" class="nav-cta">
+        Explore Resources <span>↗</span>
       </a>
 
       <button
-        class="menu-button"
-        id="menu-button"
+        class="mobile-toggle"
+        type="button"
         aria-label="Open navigation menu"
         aria-expanded="false"
+        aria-controls="mobile-navigation"
       >
         <span></span>
         <span></span>
-        <span></span>
       </button>
+    </div>
+  </div>
 
-      <div class="nav-links" id="nav-links">
+  <!-- Mobile Navigation -->
+  <div class="mobile-menu" id="mobile-navigation" hidden>
+    <nav aria-label="Mobile navigation">
+      {mainLinks.map((link) => (
+        <a href={link.href} class="mobile-link">{link.label}</a>
+      ))}
 
-        <a href="/">Home</a>
+      <div class="mobile-categories">
+        <p class="mobile-section-label">EXPLORE CATEGORIES</p>
 
-        <a href="/about">About</a>
-
-        <a href="/resources">Resources</a>
-
-        <a href="/articles">Articles</a>
-
-        <a href="/contact">Contact</a>
-
+        {resourceCategories.map((category) => (
+          <a
+            href={`/resources/${category.slug}`}
+            class="mobile-category-link"
+          >
+            <span>{category.icon}</span>
+            {category.title}
+          </a>
+        ))}
       </div>
 
-    </div>
-
-  </nav>
-
+      <a href="/resources" class="mobile-cta">
+        Explore all resources <span>↗</span>
+      </a>
+    </nav>
+  </div>
 </header>
 
-
 <script>
-
-  const progressBar =
-    document.getElementById("scroll-progress");
-
-  const header =
-    document.querySelector(".site-header");
-
-  const menuButton =
-    document.getElementById("menu-button");
-
-  const navLinks =
-    document.getElementById("nav-links");
-
-
-  function updateScrollProgress() {
-
-    const scrollTop =
-      window.scrollY;
-
-    const documentHeight =
-      document.documentElement.scrollHeight -
-      window.innerHeight;
-
-    const progress =
-      documentHeight > 0
-        ? (scrollTop / documentHeight) * 100
-        : 0;
-
-    if (progressBar) {
-
-      progressBar.style.width =
-        `${progress}%`;
-
-    }
-
-    if (header) {
-
-      if (scrollTop > 20) {
-
-        header.classList.add("scrolled");
-
-      } else {
-
-        header.classList.remove("scrolled");
-
-      }
-
-    }
-
-  }
-
-
-  window.addEventListener(
-    "scroll",
-    updateScrollProgress,
-    { passive: true }
+  const mobileToggle = document.querySelector<HTMLButtonElement>(
+    ".mobile-toggle"
   );
 
-  updateScrollProgress();
+  const mobileMenu = document.querySelector<HTMLDivElement>(
+    "#mobile-navigation"
+  );
 
+  const dropdownTrigger = document.querySelector<HTMLButtonElement>(
+    ".dropdown-trigger"
+  );
 
-  if (menuButton && navLinks) {
+  const dropdown = document.querySelector<HTMLDivElement>(
+    ".nav-dropdown"
+  );
 
-    menuButton.addEventListener(
-      "click",
-      () => {
+  if (mobileToggle && mobileMenu) {
+    mobileToggle.addEventListener("click", () => {
+      const isOpen = mobileToggle.getAttribute("aria-expanded") === "true";
 
-        const isOpen =
-          navLinks.classList.toggle("open");
+      mobileToggle.setAttribute("aria-expanded", String(!isOpen));
+      mobileToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Open navigation menu" : "Close navigation menu"
+      );
 
-        menuButton.classList.toggle(
-          "open",
-          isOpen
-        );
+      mobileMenu.hidden = isOpen;
+      document.body.classList.toggle("menu-open", !isOpen);
+    });
 
-        menuButton.setAttribute(
-          "aria-expanded",
-          String(isOpen)
-        );
-
-      }
-    );
-
-
-    navLinks
-      .querySelectorAll("a")
-      .forEach((link) => {
-
-        link.addEventListener(
-          "click",
-          () => {
-
-            navLinks.classList.remove("open");
-
-            menuButton.classList.remove("open");
-
-            menuButton.setAttribute(
-              "aria-expanded",
-              "false"
-            );
-
-          }
-        );
-
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileMenu.hidden = true;
+        mobileToggle.setAttribute("aria-expanded", "false");
+        mobileToggle.setAttribute("aria-label", "Open navigation menu");
+        document.body.classList.remove("menu-open");
       });
-
+    });
   }
 
+  if (dropdownTrigger && dropdown) {
+    dropdownTrigger.addEventListener("click", () => {
+      const isOpen =
+        dropdownTrigger.getAttribute("aria-expanded") === "true";
+
+      dropdownTrigger.setAttribute("aria-expanded", String(!isOpen));
+      dropdown.classList.toggle("dropdown-open", !isOpen);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!dropdown.contains(event.target as Node)) {
+        dropdownTrigger.setAttribute("aria-expanded", "false");
+        dropdown.classList.remove("dropdown-open");
+      }
+    });
+  }
 </script>
 
-
 <style>
-
-.site-header{
-
-  position:sticky;
-
-  top:0;
-
-  z-index:1000;
-
-  background:rgba(248,245,241,.96);
-
-  transition:
-    background .3s ease,
-    box-shadow .3s ease,
-    backdrop-filter .3s ease;
-
-}
-
-
-.site-header.scrolled{
-
-  background:rgba(248,245,241,.88);
-
-  backdrop-filter:blur(14px);
-
-  box-shadow:
-    0 8px 30px rgba(0,0,0,.06);
-
-}
-
-
-.navbar{
-
-  width:100%;
-
-}
-
-
-.nav-container{
-
-  width:min(1150px,92%);
-
-  min-height:78px;
-
-  margin:auto;
-
-  display:flex;
-
-  align-items:center;
-
-  justify-content:space-between;
-
-  gap:2rem;
-
-}
-
-
-.brand{
-
-  font-family:
-    "Cormorant Garamond",
-    serif;
-
-  font-size:2rem;
-
-  font-weight:600;
-
-  letter-spacing:-.03em;
-
-}
-
-
-.brand:hover{
-
-  opacity:.65;
-
-}
-
-
-.nav-links{
-
-  display:flex;
-
-  align-items:center;
-
-  gap:2rem;
-
-}
-
-
-.nav-links a{
-
-  position:relative;
-
-  font-size:.95rem;
-
-  color:#555;
-
-  padding:8px 0;
-
-}
-
-
-.nav-links a::after{
-
-  content:"";
-
-  position:absolute;
-
-  left:0;
-
-  bottom:0;
-
-  width:0;
-
-  height:1px;
-
-  background:#111;
-
-  transition:width .25s ease;
-
-}
-
-
-.nav-links a:hover{
-
-  color:#111;
-
-}
-
-
-.nav-links a:hover::after{
-
-  width:100%;
-
-}
-
-
-.scroll-progress{
-
-  position:absolute;
-
-  top:0;
-
-  left:0;
-
-  width:100%;
-
-  height:3px;
-
-  z-index:1001;
-
-  background:transparent;
-
-}
-
-
-.scroll-progress-bar{
-
-  width:0%;
-
-  height:100%;
-
-  background:#111;
-
-  transition:width .08s linear;
-
-}
-
-
-.menu-button{
-
-  display:none;
-
-  width:42px;
-
-  height:42px;
-
-  padding:8px;
-
-  border:1px solid #ddd5cc;
-
-  border-radius:50%;
-
-  background:#fff;
-
-  align-items:center;
-
-  justify-content:center;
-
-  flex-direction:column;
-
-  gap:5px;
-
-}
-
-
-.menu-button span{
-
-  width:18px;
-
-  height:1.5px;
-
-  background:#111;
-
-  transition:
-    transform .25s ease,
-    opacity .25s ease;
-
-}
-
-
-.menu-button.open span:nth-child(1){
-
-  transform:
-    translateY(6.5px)
-    rotate(45deg);
-
-}
-
-
-.menu-button.open span:nth-child(2){
-
-  opacity:0;
-
-}
-
-
-.menu-button.open span:nth-child(3){
-
-  transform:
-    translateY(-6.5px)
-    rotate(-45deg);
-
-}
-
-
-@media(max-width:768px){
-
-  .nav-container{
-
-    min-height:70px;
-
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    width: 100%;
+    background: rgba(250, 248, 243, 0.96);
+    border-bottom: 1px solid rgba(64, 48, 34, 0.1);
+    backdrop-filter: blur(16px);
   }
 
-
-  .menu-button{
-
-    display:flex;
-
+  .navbar-container {
+    max-width: 1440px;
+    min-height: 82px;
+    margin: 0 auto;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
   }
 
+  /* Brand */
 
-  .nav-links{
-
-    position:absolute;
-
-    top:70px;
-
-    left:4%;
-
-    width:92%;
-
-    padding:1rem;
-
-    display:flex;
-
-    flex-direction:column;
-
-    align-items:stretch;
-
-    gap:.25rem;
-
-    background:#fff;
-
-    border:1px solid #ECE7E0;
-
-    border-radius:18px;
-
-    box-shadow:
-      0 18px 45px rgba(0,0,0,.08);
-
-    opacity:0;
-
-    visibility:hidden;
-
-    transform:
-      translateY(-10px);
-
-    transition:
-      opacity .25s ease,
-      visibility .25s ease,
-      transform .25s ease;
-
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    color: #29231e;
+    text-decoration: none;
+    flex-shrink: 0;
   }
 
-
-  .nav-links.open{
-
-    opacity:1;
-
-    visibility:visible;
-
-    transform:translateY(0);
-
+  .brand-symbol {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    background: #34271e;
+    color: #e5bd79;
+    border-radius: 11px;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 700;
   }
 
-
-  .nav-links a{
-
-    padding:14px 16px;
-
-    border-radius:10px;
-
+  .brand-name {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -1px;
   }
 
-
-  .nav-links a:hover{
-
-    background:#F8F5F1;
-
+  .brand-name span {
+    color: #b78b4c;
   }
 
+  /* Desktop navigation */
 
-  .nav-links a::after{
-
-    display:none;
-
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
   }
 
-}
+  .nav-link {
+    position: relative;
+    padding: 12px 0;
+    border: 0;
+    background: transparent;
+    color: #62584e;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
 
+  .nav-link:hover,
+  .nav-link:focus-visible {
+    color: #b18447;
+  }
+
+  .dropdown-trigger {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dropdown-arrow {
+    font-size: 17px;
+    transition: transform 0.2s ease;
+  }
+
+  .dropdown-trigger[aria-expanded="true"] .dropdown-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Dropdown */
+
+  .nav-dropdown {
+    position: relative;
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 15px);
+    left: 50%;
+    width: 320px;
+    padding: 19px;
+    background: #fffdf9;
+    border: 1px solid #e9e0d3;
+    border-radius: 14px;
+    box-shadow: 0 18px 50px rgba(45, 32, 20, 0.13);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 8px);
+    transition: all 0.2s ease;
+  }
+
+  .nav-dropdown:hover .dropdown-menu,
+  .nav-dropdown.dropdown-open .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  .dropdown-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 13px;
+    margin-bottom: 7px;
+    border-bottom: 1px solid #eee6db;
+    color: #9b7849;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+  }
+
+  .dropdown-count {
+    color: #aaa096;
+    font-size: 9px;
+  }
+
+  .category-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 9px;
+    border-radius: 8px;
+    color: #463b31;
+    text-decoration: none;
+    transition: background 0.2s ease;
+  }
+
+  .category-link:hover {
+    background: #f5f0e8;
+  }
+
+  .category-icon {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: #f2eadc;
+    color: #9c713c;
+    font-size: 15px;
+  }
+
+  .category-title {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .category-number {
+    color: #b8aa99;
+    font-size: 10px;
+  }
+
+  .all-resources-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 9px;
+    padding: 13px 10px 3px;
+    border-top: 1px solid #eee6db;
+    color: #a4773e;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* Actions */
+
+  .navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    background: #35271d;
+    border: 1px solid #35271d;
+    border-radius: 7px;
+    color: #fffaf1;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .nav-cta:hover {
+    background: #b18447;
+    border-color: #b18447;
+    transform: translateY(-1px);
+  }
+
+  .nav-cta span {
+    color: #e7c58f;
+    font-size: 15px;
+  }
+
+  /* Mobile toggle */
+
+  .mobile-toggle {
+    display: none;
+    width: 42px;
+    height: 42px;
+    padding: 11px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid #e5dacc;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .mobile-toggle span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: #35271d;
+    transition: all 0.2s ease;
+  }
+
+  .mobile-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .mobile-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  /* Mobile menu */
+
+  .mobile-menu {
+    padding: 14px 6% 25px;
+    background: #faf8f3;
+    border-top: 1px solid #eee6db;
+  }
+
+  .mobile-menu[hidden] {
+    display: none;
+  }
+
+  .mobile-menu nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-link {
+    padding: 14px 4px;
+    border-bottom: 1px solid #eee6db;
+    color: #40352b;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .mobile-section-label {
+    margin: 22px 0 10px;
+    color: #a47c4a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+  }
+
+  .mobile-category-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 4px;
+    color: #5b4e41;
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .mobile-category-link span {
+    width: 25px;
+    color: #a47c4a;
+    text-align: center;
+  }
+
+  .mobile-cta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding: 15px 17px;
+    background: #35271d;
+    border-radius: 7px;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  /* Responsive */
+
+  @media (max-width: 900px) {
+    .navbar-container {
+      min-height: 72px;
+      padding: 0 5%;
+    }
+
+    .desktop-nav {
+      gap: 19px;
+    }
+
+    .nav-cta {
+      padding: 11px 13px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .navbar-container {
+      min-height: 70px;
+    }
+
+    .desktop-nav,
+    .navbar-actions .nav-cta {
+      display: none;
+    }
+
+    .mobile-toggle {
+      display: flex;
+    }
+
+    .brand-name {
+      font-size: 21px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 </style>

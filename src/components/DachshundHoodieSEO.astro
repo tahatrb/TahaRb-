@@ -1,0 +1,67 @@
+
+---
+import { dachshundHoodieSEO } from "../lib/seo/dachshund-hoodie";
+---
+
+<script>
+  import { dachshundHoodieSEO } from "../lib/seo/dachshund-hoodie";
+
+  const seo = dachshundHoodieSEO;
+
+  document.title = seo.title;
+
+  function setMeta(
+  attribute: "name" | "property",
+  key: string,
+  content: string
+) {
+    let element = document.head.querySelector(
+      `meta[${attribute}="${key}"]`
+    );
+
+    if (!element) {
+      element = document.createElement("meta");
+      element.setAttribute(attribute, key);
+      document.head.appendChild(element);
+    }
+
+    element.setAttribute("content", content);
+  }
+
+  setMeta("name", "description", seo.description);
+  setMeta("property", "og:type", seo.openGraph.type);
+  setMeta("property", "og:site_name", seo.openGraph.siteName);
+  setMeta("property", "og:title", seo.title);
+  setMeta("property", "og:description", seo.description);
+  setMeta("property", "og:url", seo.canonical);
+  setMeta("property", "og:image", seo.image);
+  setMeta("name", "twitter:card", seo.twitter.card);
+  setMeta("name", "twitter:title", seo.title);
+  setMeta("name", "twitter:description", seo.description);
+  setMeta("name", "twitter:image", seo.image);
+
+  let canonical = document.head.querySelector<HTMLLinkElement>(
+  'link[rel="canonical"]'
+);
+
+  if (!canonical) {
+    canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    document.head.appendChild(canonical);
+  }
+
+  canonical.href = seo.canonical;
+
+  let structuredData = document.getElementById(
+  "dachshund-hoodie-jsonld"
+) as HTMLScriptElement | null;
+
+  if (!structuredData) {
+    structuredData = document.createElement("script");
+    structuredData.id = "dachshund-hoodie-jsonld";
+    structuredData.type = "application/ld+json";
+    document.head.appendChild(structuredData);
+  }
+
+  structuredData.textContent = JSON.stringify(seo.structuredData);
+</script>
